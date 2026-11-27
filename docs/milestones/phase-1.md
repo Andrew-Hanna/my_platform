@@ -24,7 +24,7 @@
 - [x] A1.17e No public sign-up route
 - [ ] A1.17d Assistant scope to assigned courses — **deferred to Phase 2** (needs courses)
 - [ ] A1.17f Object-level course checks — **deferred to Phase 2** (needs courses)
-- [ ] A1.18 Phase review — **this record; manual phone-width check not yet done**
+- [x] A1.18 Phase review — phone-width check of the login page done with a headless browser at 390px (no horizontal scroll on /login, /invite, /forgot-password, /reset-password); CI on main passes (run 46077226353).
 
 ## Test results
 - Backend: `uv run pytest -q` → 78 passed (includes the 5 Phase 0 tests)
@@ -42,5 +42,6 @@
 
 ## Open items
 - A1.17d and A1.17f need courses; they move into Phase 2.
-- Phone-width check of the new pages not yet done.
+- Phone-width check covered the four public pages only; profile and home are behind login.
 - Frontend tests cover only the API helper. Page-level tests are not written yet.
+- CI first failed on this branch: the backend job had no PostgreSQL service. Fixed in commit 1ab6f11 by adding a Postgres service to the workflow.
