@@ -386,7 +386,7 @@ def test_admin_sets_a_session_override_that_shortens_access(
     instructor_client, admin_client, student, db_session
 ):
     """LIVE-5: an admin sets access_days on a session and new grants use it."""
-    course, session = _session_with_recording(instructor_client)
+    _course, session = _session_with_recording(instructor_client)
     assert patch_session(admin_client, session["id"], access_days=3).status_code == 200
     new_grant(instructor_client, session["id"], student.id)
 
