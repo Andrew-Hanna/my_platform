@@ -171,3 +171,68 @@ class Lesson(Base):
     body: Mapped[str | None] = mapped_column(Text, nullable=True)
     position: Mapped[int] = mapped_column(Integer)
     is_required: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class LiveSession(Base):
+    """A scheduled live class. Its Zoom links and notes are shown only to people with access."""
+
+    __tablename__ = "live_sessions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey("courses.id", ondelete="CASCADE"))
+    title: Mapped[str] = mapped_column(String(200))
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    join_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    recording_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    notes: Mapped[str] = mapped_column(Text, default="")
+    access_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    price: Mapped[str | None] = mapped_column(
+        String(20), nullable=True
+    )  # unused until payments resume
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class AccessGrant(Base):
+    """Permission for one student to see one session's links and notes for a set time."""
+
+    __tablename__ = "access_grants"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    session_id: Mapped[int] = mapped_column(
+        ForeignKey("live_sessions.id", ondelete="CASCADE")
+    )
+    reason: Mapped[str] = mapped_column(String(20))  # paid | free_tech_issue | manual
+    granted_by_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id"), nullable=True
+    )
+    granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
+class Attendance(Base):
+    """A student checked in to a session, by code or by the teacher."""
+
+    __tablename__ = "attendance"
+    __table_args__ = (UniqueConstraint("session_id", "user_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    session_id: Mapped[int] = mapped_column(
+        ForeignKey("live_sessions.id", ondelete="CASCADE")
+    )
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    method: Mapped[str] = mapped_column(String(10))  # qr | manual
+    checked_in_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class PlatformSetting(Base):
+    """Key-value settings an admin can change, such as the default recording access length."""
+
+    __tablename__ = "platform_settings"
+
+    key: Mapped[str] = mapped_column(String(80), primary_key=True)
+    value: Mapped[str] = mapped_column(String(200))

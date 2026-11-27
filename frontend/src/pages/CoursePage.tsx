@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { apiGet, ApiError } from "../lib/api";
 import { page } from "./shared";
 
@@ -10,7 +10,8 @@ type Lesson = {
   is_required: boolean;
 };
 type Section = { id: number; title: string; lessons: Lesson[] };
-type CoursePage = {
+type CourseDetail = {
+  id: number;
   title: string;
   description: string;
   short_description: string;
@@ -18,19 +19,33 @@ type CoursePage = {
   level: string | null;
   sections: Section[];
 };
+type LiveSession = {
+  id: number;
+  title: string;
+  starts_at: string;
+  has_access: boolean;
+};
 
 export default function CoursePage() {
   const { slug = "" } = useParams();
-  const [course, setCourse] = useState<CoursePage | null>(null);
+  const [course, setCourse] = useState<CourseDetail | null>(null);
+  const [sessions, setSessions] = useState<LiveSession[]>([]);
   const [missing, setMissing] = useState(false);
 
   useEffect(() => {
-    apiGet<CoursePage>(`/catalog/${slug}`)
+    apiGet<CourseDetail>(`/catalog/${slug}`)
       .then(setCourse)
       .catch((error: unknown) => {
         if (error instanceof ApiError && error.status === 404) setMissing(true);
       });
   }, [slug]);
+
+  useEffect(() => {
+    if (!course) return;
+    apiGet<LiveSession[]>(`/courses/${course.id}/sessions`)
+      .then(setSessions)
+      .catch(() => setSessions([]));
+  }, [course]);
 
   if (missing)
     return (
@@ -53,6 +68,25 @@ export default function CoursePage() {
         {course.level ? ` · ${course.level}` : ""}
       </p>
       <p>{course.description || course.short_description}</p>
+      {sessions.length > 0 && (
+        <>
+          <h2 style={{ fontSize: 18 }}>Live sessions</h2>
+          <ul>
+            {sessions.map((item) => (
+              <li key={item.id}>
+                {item.has_access ? (
+                  <Link to={`/sessions/${item.id}`}>{item.title}</Link>
+                ) : (
+                  item.title
+                )}{" "}
+                <span style={{ color: "#5d6676", fontSize: 13 }}>
+                  {new Date(item.starts_at).toLocaleString()}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <h2 style={{ fontSize: 18 }}>Course outline</h2>
       {course.sections.map((section) => (
         <section key={section.id} style={{ marginBottom: 14 }}>

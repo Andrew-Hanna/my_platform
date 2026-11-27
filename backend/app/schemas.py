@@ -1,6 +1,8 @@
 """Request bodies for the account endpoints. Field checks here are shape checks only; rules live in services."""
 
-from pydantic import BaseModel, ConfigDict
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class LoginIn(BaseModel):
@@ -78,3 +80,40 @@ class LessonPatch(BaseModel):
     title: str | None = None
     body: str | None = None
     is_required: bool | None = None
+
+
+class SessionIn(BaseModel):
+    title: str
+    starts_at: datetime
+    ends_at: datetime
+    join_url: str | None = None
+    recording_url: str | None = None
+    access_days: int | None = Field(default=None, ge=1, le=365)
+
+
+class SessionPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str | None = None
+    starts_at: datetime | None = None
+    ends_at: datetime | None = None
+    join_url: str | None = None
+    recording_url: str | None = None
+    access_days: int | None = Field(default=None, ge=1, le=365)
+    notes: str | None = None
+
+
+class JoinLinkIn(BaseModel):
+    join_url: str
+
+
+class GrantIn(BaseModel):
+    user_id: int
+    reason: str
+
+
+class CheckinIn(BaseModel):
+    code: str
+
+
+class AttendanceIn(BaseModel):
+    user_id: int
