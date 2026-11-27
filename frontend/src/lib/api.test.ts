@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, apiGet, apiPost, getCsrfToken } from "./api";
+import { ApiError, apiGet, apiPost, apiSend, getCsrfToken } from "./api";
 
 function jsonResponse(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -149,5 +149,59 @@ describe("ApiError", () => {
     expect(error).toBeInstanceOf(ApiError);
     expect(error.status).toBe(403);
     expect(error.message).toBe("Forbidden here");
+  });
+});
+
+describe("apiSend", () => {
+  it("sends a PATCH with the body as JSON and the CSRF header", async () => {
+    const fetchMock = mockFetch(
+      csrfResponse("tok-patch"),
+      jsonResponse({ id: 3, name: "New name" }),
+    );
+    const body = { name: "New name" };
+
+    const result = await apiSend<{ id: number; name: string }>(
+      "PATCH",
+      "/users/3",
+      body,
+    );
+
+    expect(result).toEqual({ id: 3, name: "New name" });
+    expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/users/3", {
+      method: "PATCH",
+      credentials: "same-origin",
+      headers: {
+        "X-CSRF-Token": "tok-patch",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+  });
+
+  it("returns undefined for a DELETE 204 response and sends no Content-Type", async () => {
+    const fetchMock = mockFetch(csrfResponse("tok-del"), noContentResponse());
+
+    const result = await apiSend("DELETE", "/users/3");
+
+    expect(result).toBeUndefined();
+    const init = fetchMock.mock.calls[1][1] as RequestInit;
+    expect(init.method).toBe("DELETE");
+    expect(init.headers).toEqual({ "X-CSRF-Token": "tok-del" });
+    expect(init.body).toBeUndefined();
+  });
+
+  it("throws an ApiError with status 400 and the server detail message", async () => {
+    mockFetch(
+      csrfResponse(),
+      jsonResponse({ detail: "Name is required" }, 400),
+    );
+
+    const promise = apiSend("PATCH", "/users/3", { name: "" });
+
+    await expect(promise).rejects.toBeInstanceOf(ApiError);
+    await expect(promise).rejects.toMatchObject({
+      status: 400,
+      message: "Name is required",
+    });
   });
 });

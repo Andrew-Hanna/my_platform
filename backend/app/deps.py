@@ -59,3 +59,9 @@ def require_role(*roles: str) -> Callable[..., User]:
         return user
 
     return _check
+
+
+def optional_user(request: Request, db: DbSession = Depends(get_db)) -> User | None:
+    """The logged-in user, or None for visitors. Used by pages that are public but show more to staff."""
+    raw = request.cookies.get(SESSION_COOKIE)
+    return user_for_session(db, raw) if raw else None

@@ -4,6 +4,9 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.api import auth as auth_api
+from app.api import catalog as catalog_api
+from app.api import categories as categories_api
+from app.api import courses as courses_api
 from app.api import users as users_api
 from app.api.health import router as health_router
 from app.errors import DomainError
@@ -12,6 +15,9 @@ app = FastAPI(title="LMS API")
 app.include_router(health_router)
 app.include_router(auth_api.router)
 app.include_router(users_api.router)
+app.include_router(categories_api.router)
+app.include_router(courses_api.router)
+app.include_router(catalog_api.router)
 
 
 @app.exception_handler(DomainError)

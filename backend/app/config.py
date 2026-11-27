@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     app_base_url: str = "http://localhost:5173"
     # Turn on in production so the session cookie is sent over HTTPS only.
     session_cookie_secure: bool = False
+    # Folder where uploaded files (course covers, later booklets and essays) are kept.
+    media_dir: str = str(ENV_FILE.parent / "uploads")
 
 
 def get_settings() -> Settings:

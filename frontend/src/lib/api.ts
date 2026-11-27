@@ -58,3 +58,31 @@ export async function apiGet<T>(path: string): Promise<T> {
   }
   return (await response.json()) as T;
 }
+
+// Sends a changing request with any method (PATCH, DELETE, ...). Returns undefined for 204 responses.
+export async function apiSend<T>(
+  method: "PATCH" | "DELETE" | "POST",
+  path: string,
+  body?: unknown,
+): Promise<T> {
+  const token = await getCsrfToken();
+  const init: RequestInit = {
+    method,
+    credentials: "same-origin",
+    headers: {
+      "X-CSRF-Token": token,
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+    },
+  };
+  if (body !== undefined) {
+    init.body = JSON.stringify(body);
+  }
+  const response = await fetch(`/api${path}`, init);
+  if (!response.ok) {
+    throw await readError(response);
+  }
+  if (response.status === 204) {
+    return undefined as T;
+  }
+  return (await response.json()) as T;
+}
