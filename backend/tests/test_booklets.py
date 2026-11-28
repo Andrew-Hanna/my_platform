@@ -468,3 +468,34 @@ def test_my_booklets_lists_only_booklets_granted_to_me(
     ids = [item["id"] for item in response.json()]
     assert granted["id"] in ids
     assert other["id"] not in ids
+
+
+# --- staff list: the booklets a manager can work on, drafts included ---
+
+
+def test_mine_lists_own_and_assigned_booklets_including_drafts(
+    instructor_client, assistant_client, assistant, other_instructor_client
+):
+    """Managers see their own drafts and booklets they were assigned to, not other teachers' booklets."""
+    own = new_booklet(instructor_client, title="My draft")
+    assigned = new_booklet(other_instructor_client, title="Assigned to me")
+    hidden = new_booklet(other_instructor_client, title="Not mine")
+    assert (
+        post_booklet_staff(
+            other_instructor_client, assigned["id"], assistant.id
+        ).status_code
+        == 201
+    )
+
+    mine = instructor_client.get("/booklets/mine")
+    assistant_list = assistant_client.get("/booklets/mine")
+
+    assert mine.status_code == 200, mine.text
+    assert [item["id"] for item in mine.json()] == [own["id"]]
+    assert hidden["id"] not in [item["id"] for item in assistant_list.json()]
+    assert assigned["id"] in [item["id"] for item in assistant_list.json()]
+
+
+def test_mine_is_refused_for_students(student_client):
+    """A student gets 403 from the staff list."""
+    assert student_client.get("/booklets/mine").status_code == 403

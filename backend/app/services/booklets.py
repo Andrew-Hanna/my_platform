@@ -247,6 +247,16 @@ def granted_booklets(db: DbSession, user: User) -> list[Booklet]:
     )
 
 
+def manageable_booklets(db: DbSession, user: User) -> list[Booklet]:
+    query = select(Booklet).order_by(Booklet.id)
+    if user.role != "admin":
+        assigned = select(BookletStaff.booklet_id).where(
+            BookletStaff.user_id == user.id
+        )
+        query = query.where((Booklet.owner_id == user.id) | Booklet.id.in_(assigned))
+    return list(db.scalars(query))
+
+
 def published_booklets(db: DbSession) -> list[Booklet]:
     return list(
         db.scalars(

@@ -39,6 +39,18 @@ def catalog(
     return [svc.catalog_json(db, booklet) for booklet in svc.published_booklets(db)]
 
 
+@router.get("/booklets/mine")
+def mine(
+    user: User = Depends(require_role(*MANAGERS)),
+    db: DbSession = Depends(get_db),
+) -> list[dict]:
+    """Booklets this person can manage (drafts included): their own, assigned to them, or all for admins."""
+    return [
+        {"id": booklet.id, "title": booklet.title, "status": booklet.status}
+        for booklet in svc.manageable_booklets(db, user)
+    ]
+
+
 @router.get("/booklets/{booklet_id}")
 def get_booklet(
     booklet_id: int,
