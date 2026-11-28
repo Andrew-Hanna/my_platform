@@ -61,7 +61,7 @@ export async function apiGet<T>(path: string): Promise<T> {
 
 // Sends a changing request with any method (PATCH, DELETE, ...). Returns undefined for 204 responses.
 export async function apiSend<T>(
-  method: "PATCH" | "DELETE" | "POST",
+  method: "PATCH" | "PUT" | "DELETE" | "POST",
   path: string,
   body?: unknown,
 ): Promise<T> {
