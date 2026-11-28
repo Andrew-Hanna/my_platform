@@ -15,7 +15,7 @@ from app.models import Category, Course, CourseStaff, Lesson, Section, User
 MAX_COVER_BYTES = 2 * 1024 * 1024
 COVER_TYPES = {"image/png": "png", "image/jpeg": "jpg"}
 VIDEO_HOSTS = ("youtube.com", "youtu.be", "vimeo.com", "zoom.us")
-LESSON_TYPES = {"text", "video_link", "file"}
+LESSON_TYPES = {"text", "video_link", "file", "quiz"}
 
 
 def now() -> datetime:
@@ -193,7 +193,7 @@ def reorder(db: DbSession, ids: list[int], existing: list, label: str) -> None:
 
 def check_lesson_content(content_type: str, body: str | None) -> None:
     if content_type not in LESSON_TYPES:
-        raise DomainError(422, "Lesson type must be text, video_link, or file")
+        raise DomainError(422, "Lesson type must be text, video_link, file, or quiz")
     if content_type == "video_link":
         parsed = urlparse(body or "")
         host = (parsed.hostname or "").lower()

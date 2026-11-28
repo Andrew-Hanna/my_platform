@@ -136,3 +136,37 @@ class BookletStaffIn(BaseModel):
 class BookletGrantIn(BaseModel):
     user_id: int
     reason: str = "manual"
+
+
+class QuizIn(BaseModel):
+    pass_percent: int = Field(default=60, ge=0, le=100)
+    max_attempts: int | None = Field(default=None, ge=1)
+    show_answers: bool = False
+    time_limit_minutes: int | None = Field(default=None, ge=1)
+
+
+class OptionIn(BaseModel):
+    text: str = Field(min_length=1, max_length=300)
+    is_correct: bool = False
+
+
+class QuestionIn(BaseModel):
+    text: str = Field(min_length=1)
+    type: str
+    points: int = Field(ge=1, le=100)
+    options: list[OptionIn] = []
+
+
+class AnswerItem(BaseModel):
+    question_id: int
+    option_ids: list[int] = []
+    text: str | None = None
+
+
+class AnswersIn(BaseModel):
+    answers: list[AnswerItem]
+
+
+class GradeIn(BaseModel):
+    points: int
+    feedback: str = ""

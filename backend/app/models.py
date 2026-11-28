@@ -286,3 +286,106 @@ class PlatformSetting(Base):
 
     key: Mapped[str] = mapped_column(String(80), primary_key=True)
     value: Mapped[str] = mapped_column(String(200))
+
+
+class Quiz(Base):
+    """Settings for a quiz lesson: pass mark, attempt limit, answer display, and time limit."""
+
+    __tablename__ = "quizzes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    lesson_id: Mapped[int] = mapped_column(
+        ForeignKey("lessons.id", ondelete="CASCADE"), unique=True
+    )
+    pass_percent: Mapped[int] = mapped_column(Integer, default=60)
+    max_attempts: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    show_answers: Mapped[bool] = mapped_column(Boolean, default=False)
+    time_limit_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class Question(Base):
+    """One quiz question. Essays are graded by hand; the other types are graded automatically."""
+
+    __tablename__ = "quiz_questions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    quiz_id: Mapped[int] = mapped_column(ForeignKey("quizzes.id", ondelete="CASCADE"))
+    text: Mapped[str] = mapped_column(Text)
+    type: Mapped[str] = mapped_column(
+        String(20)
+    )  # single | multiple | true_false | essay
+    points: Mapped[int] = mapped_column(Integer)
+    position: Mapped[int] = mapped_column(Integer)
+
+
+class Option(Base):
+    """One answer choice for a question."""
+
+    __tablename__ = "question_options"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    question_id: Mapped[int] = mapped_column(
+        ForeignKey("quiz_questions.id", ondelete="CASCADE")
+    )
+    text: Mapped[str] = mapped_column(String(300))
+    is_correct: Mapped[bool] = mapped_column(Boolean, default=False)
+    position: Mapped[int] = mapped_column(Integer)
+
+
+class QuizAttempt(Base):
+    """One learner's try at a quiz, from start until submit (or until the deadline passes)."""
+
+    __tablename__ = "quiz_attempts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    quiz_id: Mapped[int] = mapped_column(ForeignKey("quizzes.id", ondelete="CASCADE"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    status: Mapped[str] = mapped_column(String(20), default="in_progress")
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    deadline: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    submitted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
+class QuizAnswer(Base):
+    """A learner's answer to one question. Auto points are set on submit; essay points by a grader."""
+
+    __tablename__ = "quiz_answers"
+    __table_args__ = (UniqueConstraint("attempt_id", "question_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    attempt_id: Mapped[int] = mapped_column(
+        ForeignKey("quiz_attempts.id", ondelete="CASCADE")
+    )
+    question_id: Mapped[int] = mapped_column(
+        ForeignKey("quiz_questions.id", ondelete="CASCADE")
+    )
+    text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    file_key: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    file_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    points_awarded: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    feedback: Mapped[str] = mapped_column(Text, default="")
+    graded_by_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id"), nullable=True
+    )
+    graded_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
+class QuizAnswerOption(Base):
+    """A chosen option for a single, multiple, or true/false answer."""
+
+    __tablename__ = "quiz_answer_options"
+    __table_args__ = (UniqueConstraint("answer_id", "option_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    answer_id: Mapped[int] = mapped_column(
+        ForeignKey("quiz_answers.id", ondelete="CASCADE")
+    )
+    option_id: Mapped[int] = mapped_column(
+        ForeignKey("question_options.id", ondelete="CASCADE")
+    )
