@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     # Secret used to make rotating check-in codes. Set a real value in production.
     checkin_secret: str = "dev-only-change-me"
     media_dir: str = str(ENV_FILE.parent / "uploads")
+    # Largest booklet PDF the teacher may upload for one unit.
+    booklet_max_bytes: int = 20 * 1024 * 1024
 
 
 def get_settings() -> Settings:

@@ -194,24 +194,74 @@ class LiveSession(Base):
 
 
 class AccessGrant(Base):
-    """Permission for one student to see one session's links and notes for a set time."""
+    """Permission for one student to see one live session (for a set time) or one booklet (no expiry)."""
 
     __tablename__ = "access_grants"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    session_id: Mapped[int] = mapped_column(
-        ForeignKey("live_sessions.id", ondelete="CASCADE")
+    session_id: Mapped[int | None] = mapped_column(
+        ForeignKey("live_sessions.id", ondelete="CASCADE"), nullable=True
+    )
+    booklet_id: Mapped[int | None] = mapped_column(
+        ForeignKey("booklets.id", ondelete="CASCADE"), nullable=True
     )
     reason: Mapped[str] = mapped_column(String(20))  # paid | free_tech_issue | manual
     granted_by_id: Mapped[int | None] = mapped_column(
         ForeignKey("users.id"), nullable=True
     )
     granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     revoked_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+
+
+class Booklet(Base):
+    """Study material split into units. Students with a grant read it online."""
+
+    __tablename__ = "booklets"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str] = mapped_column(Text, default="")
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    status: Mapped[str] = mapped_column(
+        String(20), default="draft"
+    )  # draft | published
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    published_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
+class BookletStaff(Base):
+    """An assistant assigned to help with one booklet."""
+
+    __tablename__ = "booklet_staff"
+    __table_args__ = (UniqueConstraint("booklet_id", "user_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    booklet_id: Mapped[int] = mapped_column(
+        ForeignKey("booklets.id", ondelete="CASCADE")
+    )
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+
+
+class BookletUnit(Base):
+    """One unit of a booklet. file_key points at the private PDF in storage, never a public URL."""
+
+    __tablename__ = "booklet_units"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    booklet_id: Mapped[int] = mapped_column(
+        ForeignKey("booklets.id", ondelete="CASCADE")
+    )
+    title: Mapped[str] = mapped_column(String(200))
+    position: Mapped[int] = mapped_column(Integer)
+    file_key: Mapped[str | None] = mapped_column(String(300), nullable=True)
 
 
 class Attendance(Base):
