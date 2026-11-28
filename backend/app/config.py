@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     media_dir: str = str(ENV_FILE.parent / "uploads")
     # Largest booklet PDF the teacher may upload for one unit.
     booklet_max_bytes: int = 20 * 1024 * 1024
+    # Largest file a learner may upload as an essay answer.
+    essay_max_bytes: int = 10 * 1024 * 1024
 
 
 def get_settings() -> Settings:

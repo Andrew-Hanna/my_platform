@@ -4,6 +4,7 @@ import BookletCatalogPage from "./pages/BookletCatalogPage";
 import BookletReadPage from "./pages/BookletReadPage";
 import CatalogPage from "./pages/CatalogPage";
 import CoursePage from "./pages/CoursePage";
+import ExamPage from "./pages/ExamPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import HomePage from "./pages/HomePage";
 import InstructorBookletsPage from "./pages/InstructorBookletsPage";
@@ -13,6 +14,8 @@ import InstructorSessionsPage from "./pages/InstructorSessionsPage";
 import InvitePage from "./pages/InvitePage";
 import LoginPage from "./pages/LoginPage";
 import ProfilePage from "./pages/ProfilePage";
+import QuizBuilderPage from "./pages/QuizBuilderPage";
+import QuizGradingPage from "./pages/QuizGradingPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import SessionPage from "./pages/SessionPage";
 
@@ -85,6 +88,30 @@ export default function App() {
             element={
               <RequireRole roles={STAFF}>
                 <InstructorSessionsPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/quizzes/:lessonId"
+            element={
+              <RequireRole>
+                <ExamPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/instructor/quizzes/:lessonId"
+            element={
+              <RequireRole roles={STAFF}>
+                <QuizBuilderPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/instructor/quizzes/:lessonId/grading"
+            element={
+              <RequireRole roles={STAFF}>
+                <QuizGradingPage />
               </RequireRole>
             }
           />
