@@ -117,3 +117,22 @@ class CheckinIn(BaseModel):
 
 class AttendanceIn(BaseModel):
     user_id: int
+
+
+class BookletIn(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=5000)
+
+
+class BookletUnitIn(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    position: int = Field(ge=1, le=1000)
+
+
+class BookletStaffIn(BaseModel):
+    user_id: int
+
+
+class BookletGrantIn(BaseModel):
+    user_id: int
+    reason: str = "manual"
