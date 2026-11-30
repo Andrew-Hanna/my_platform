@@ -5,6 +5,7 @@ import BookletReadPage from "./pages/BookletReadPage";
 import CatalogPage from "./pages/CatalogPage";
 import CoursePage from "./pages/CoursePage";
 import ExamPage from "./pages/ExamPage";
+import NavBar from "./components/NavBar";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import HomePage from "./pages/HomePage";
 import InstructorBookletsPage from "./pages/InstructorBookletsPage";
@@ -25,6 +26,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <NavBar />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/invite/:token" element={<InvitePage />} />
