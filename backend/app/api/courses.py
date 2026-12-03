@@ -118,6 +118,12 @@ def patch_course(
     """Change course details. Only the owner, admins, and assigned assistants may."""
     course = svc.get_course_for_edit(db, user, course_id)
     changes = body.model_dump(exclude_unset=True)
+    if "access_days" in changes:
+        if user.role != "admin":
+            raise DomainError(403, "Only admins can change recording days")
+        days = changes["access_days"]
+        if days is not None and not (1 <= days <= 365):
+            raise DomainError(422, "Recording days must be between 1 and 365")
     return svc.course_json(svc.update_course(db, course, changes))
 
 

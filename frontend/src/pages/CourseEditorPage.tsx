@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { apiGet, apiPost, apiSend, ApiError } from "../lib/api";
 import { button, field, Notice, page } from "./shared";
 
@@ -151,6 +151,11 @@ export default function CourseEditorPage() {
   return (
     <main style={{ ...page, maxWidth: 720 }}>
       <h1 style={{ fontSize: 22 }}>{course.title}</h1>
+      <p>
+        <Link to={`/instructor/courses/${course.id}/reports`}>
+          View learner reports
+        </Link>
+      </p>
       <p style={{ color: "#5d6676" }}>Status: {course.status}</p>
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
 

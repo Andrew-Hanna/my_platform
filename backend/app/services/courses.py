@@ -94,6 +94,7 @@ def course_json(course: Course) -> dict:
         "published_at": course.published_at.isoformat()
         if course.published_at
         else None,
+        "access_days": course.access_days,
     }
 
 
