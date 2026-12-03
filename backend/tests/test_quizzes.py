@@ -85,11 +85,12 @@ def text_lesson(client):
     return new_lesson(client, section["id"], content_type="text", body="Words.")
 
 
-def essay_quiz(instructor_client, points=5, **settings):
+def essay_quiz(instructor_client, points=5, enroll=None, **settings):
     """A published quiz with one essay question. Returns (lesson JSON, essay question JSON)."""
     lesson, questions = build_quiz(
         instructor_client,
         [{"text": "Explain photosynthesis.", "type": "essay", "points": points}],
+        enroll=enroll,
         **settings,
     )
     return lesson, questions[0]
@@ -108,6 +109,7 @@ def mixed_quiz_attempt(instructor_client, student_client, essay_points, single_a
             {"text": "Explain.", "type": "essay", "points": essay_points},
         ],
         pass_percent=60,
+        enroll=student_client,
     )
     attempt = new_attempt(student_client, lesson["id"])
     response = put_answers(
@@ -254,6 +256,7 @@ def test_student_view_of_quiz_hides_is_correct(instructor_client, student_client
     lesson, _ = build_quiz(
         instructor_client,
         [{"text": "Capital of France?", "type": "single", "points": 1}],
+        enroll=student_client,
     )
 
     response = get_quiz(student_client, lesson["id"])
@@ -337,7 +340,9 @@ def test_start_returns_deadline_ten_minutes_ahead_when_limit_is_ten(
     instructor_client, student_client
 ):
     """Q4.4: a 10 minute limit gives an in_progress attempt with a deadline 10 minutes ahead."""
-    lesson, _ = build_quiz(instructor_client, time_limit_minutes=10)
+    lesson, _ = build_quiz(
+        instructor_client, time_limit_minutes=10, enroll=student_client
+    )
     before = utc_now()
 
     response = post_attempt(student_client, lesson["id"])
@@ -352,7 +357,7 @@ def test_start_returns_deadline_ten_minutes_ahead_when_limit_is_ten(
 
 def test_start_without_time_limit_has_no_deadline(instructor_client, student_client):
     """Q4.4: with no time limit the attempt has no deadline."""
-    lesson, _ = build_quiz(instructor_client)
+    lesson, _ = build_quiz(instructor_client, enroll=student_client)
 
     attempt = new_attempt(student_client, lesson["id"])
 
@@ -361,7 +366,9 @@ def test_start_without_time_limit_has_no_deadline(instructor_client, student_cli
 
 def test_second_start_returns_the_same_open_attempt(instructor_client, student_client):
     """Q4.4: starting again while an attempt is open returns the same attempt, not a second row."""
-    lesson, _ = build_quiz(instructor_client, time_limit_minutes=10)
+    lesson, _ = build_quiz(
+        instructor_client, time_limit_minutes=10, enroll=student_client
+    )
     first = new_attempt(student_client, lesson["id"])
 
     response = post_attempt(student_client, lesson["id"])
@@ -372,7 +379,7 @@ def test_second_start_returns_the_same_open_attempt(instructor_client, student_c
 
 def test_start_is_refused_when_no_attempts_are_left(instructor_client, student_client):
     """Q4.4: with max_attempts 1, a start after a submitted attempt is 409 "No attempts left"."""
-    lesson, _ = build_quiz(instructor_client, max_attempts=1)
+    lesson, _ = build_quiz(instructor_client, max_attempts=1, enroll=student_client)
     first = new_attempt(student_client, lesson["id"])
     assert post_submit(student_client, first["id"]).status_code == 200
 
@@ -393,6 +400,7 @@ def test_answers_saved_after_the_deadline_are_refused(
         instructor_client,
         [{"text": "Pick A", "type": "single", "points": 1}],
         time_limit_minutes=10,
+        enroll=student_client,
     )
     attempt = new_attempt(student_client, lesson["id"])
     set_quiz_clock(monkeypatch, minutes_ahead=11)
@@ -413,6 +421,7 @@ def test_submit_after_the_deadline_finalizes_with_earlier_answers(
         instructor_client,
         [{"text": "Pick A", "type": "single", "points": 1}],
         time_limit_minutes=10,
+        enroll=student_client,
     )
     attempt = new_attempt(student_client, lesson["id"])
     response = put_answers(
@@ -438,6 +447,7 @@ def test_in_progress_attempt_past_deadline_is_finalized_on_read(
         instructor_client,
         [{"text": "Pick A", "type": "single", "points": 1}],
         time_limit_minutes=10,
+        enroll=student_client,
     )
     attempt = new_attempt(student_client, lesson["id"])
     set_quiz_clock(monkeypatch, minutes_ahead=11)
@@ -456,6 +466,7 @@ def test_single_correct_option_scores_full_points(instructor_client, student_cli
     lesson, questions = build_quiz(
         instructor_client,
         [{"text": "Pick A", "type": "single", "points": 4}],
+        enroll=student_client,
     )
 
     result = attempt_and_submit(
@@ -470,6 +481,7 @@ def test_single_wrong_option_scores_zero(instructor_client, student_client):
     lesson, questions = build_quiz(
         instructor_client,
         [{"text": "Pick A", "type": "single", "points": 4}],
+        enroll=student_client,
     )
 
     result = attempt_and_submit(
@@ -493,6 +505,7 @@ def test_multiple_all_correct_options_score_full_points(
                 "options": MULTIPLE_OPTIONS,
             }
         ],
+        enroll=student_client,
     )
 
     result = attempt_and_submit(
@@ -514,6 +527,7 @@ def test_multiple_partial_selection_scores_zero(instructor_client, student_clien
                 "options": MULTIPLE_OPTIONS,
             }
         ],
+        enroll=student_client,
     )
 
     result = attempt_and_submit(
@@ -537,6 +551,7 @@ def test_multiple_with_an_extra_wrong_option_scores_zero(
                 "options": MULTIPLE_OPTIONS,
             }
         ],
+        enroll=student_client,
     )
 
     result = attempt_and_submit(
@@ -560,6 +575,7 @@ def test_true_false_correct_answer_scores_full_points(
                 "options": [opt("True", True), opt("False", False)],
             }
         ],
+        enroll=student_client,
     )
 
     result = attempt_and_submit(
@@ -581,6 +597,7 @@ def test_true_false_wrong_answer_scores_zero(instructor_client, student_client):
                 "options": [opt("True", True), opt("False", False)],
             }
         ],
+        enroll=student_client,
     )
 
     result = attempt_and_submit(
@@ -592,7 +609,7 @@ def test_true_false_wrong_answer_scores_zero(instructor_client, student_client):
 
 def test_essay_gives_no_automatic_points(instructor_client, student_client):
     """Q4.6: an essay is never scored automatically, even with text in it."""
-    lesson, essay = essay_quiz(instructor_client)
+    lesson, essay = essay_quiz(instructor_client, enroll=student_client)
 
     result = attempt_and_submit(
         student_client, lesson["id"], [text_answer(essay, "A long answer.")]
@@ -610,6 +627,7 @@ def test_best_percent_is_the_higher_of_two_attempts(instructor_client, student_c
         instructor_client,
         [{"text": "Pick A", "type": "single", "points": 1}],
         max_attempts=2,
+        enroll=student_client,
     )
     attempt_and_submit(student_client, lesson["id"], [choice_answer(questions[0], "A")])
     attempt_and_submit(student_client, lesson["id"], [choice_answer(questions[0], "B")])
@@ -627,7 +645,7 @@ def test_best_percent_is_the_higher_of_two_attempts(instructor_client, student_c
 
 def test_pdf_essay_file_is_accepted(instructor_client, student_client):
     """Q4.8: a PDF uploaded as an essay answer is saved (200)."""
-    lesson, essay = essay_quiz(instructor_client)
+    lesson, essay = essay_quiz(instructor_client, enroll=student_client)
     attempt = new_attempt(student_client, lesson["id"])
 
     response = upload_essay_file(
@@ -648,7 +666,7 @@ def test_image_essay_file_is_accepted(
     instructor_client, student_client, data, content_type, filename
 ):
     """Q4.8: a PNG or JPEG image uploaded as an essay answer is saved (200)."""
-    lesson, essay = essay_quiz(instructor_client)
+    lesson, essay = essay_quiz(instructor_client, enroll=student_client)
     attempt = new_attempt(student_client, lesson["id"])
 
     response = upload_essay_file(
@@ -665,7 +683,7 @@ def test_image_essay_file_is_accepted(
 
 def test_text_essay_file_is_rejected_with_415(instructor_client, student_client):
     """Q4.8: a text file as an essay answer is refused with 415 and the PDF-or-image message."""
-    lesson, essay = essay_quiz(instructor_client)
+    lesson, essay = essay_quiz(instructor_client, enroll=student_client)
     attempt = new_attempt(student_client, lesson["id"])
 
     response = upload_essay_file(
@@ -685,7 +703,7 @@ def test_essay_file_over_the_limit_is_rejected_with_413(
     instructor_client, student_client, small_essay_limit
 ):
     """Q4.8: a file over essay_max_bytes is refused with 413."""
-    lesson, essay = essay_quiz(instructor_client)
+    lesson, essay = essay_quiz(instructor_client, enroll=student_client)
     attempt = new_attempt(student_client, lesson["id"])
     too_big = pdf_essay_bytes() + b"0" * small_essay_limit
 
@@ -700,7 +718,7 @@ def test_student_cannot_upload_to_another_students_attempt(
     instructor_client, student_client, make_client, make_user
 ):
     """Q4.8: uploading to an attempt that belongs to someone else is 404."""
-    lesson, essay = essay_quiz(instructor_client)
+    lesson, essay = essay_quiz(instructor_client, enroll=student_client)
     attempt = new_attempt(student_client, lesson["id"])
     other_client, _ = second_student_client(make_client, make_user)
 
@@ -847,6 +865,7 @@ def test_percent_exactly_at_the_pass_mark_passes(instructor_client, student_clie
             {"text": "Pick A", "type": "single", "points": 1},
         ],
         pass_percent=50,
+        enroll=student_client,
     )
 
     result = attempt_and_submit(

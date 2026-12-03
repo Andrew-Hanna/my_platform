@@ -172,7 +172,7 @@ def delete_question(client, lesson_id, question_id):
     )
 
 
-def build_quiz(instructor_client, questions=(), **settings):
+def build_quiz(instructor_client, questions=(), enroll=None, **settings):
     """A published course with a quiz lesson, saved settings and the given questions.
 
     Each entry in questions is a dict of keyword arguments for new_question.
@@ -189,6 +189,10 @@ def build_quiz(instructor_client, questions=(), **settings):
     assert response.status_code == 200, response.text
     response = publish_course(instructor_client, course["id"])
     assert response.status_code == 200, response.text
+    if enroll is not None:
+        # Phase 5: quizzes need an active enrollment for learners.
+        response = post_with_csrf(enroll, f"/courses/{course['id']}/enroll")
+        assert response.status_code == 201, response.text
     return lesson, created
 
 
@@ -309,6 +313,7 @@ def attempt_with_essay(instructor_client, student_client, points=5, **settings):
     lesson, questions = build_quiz(
         instructor_client,
         [{"text": "Explain photosynthesis.", "type": "essay", "points": points}],
+        enroll=student_client,
         **settings,
     )
     attempt = new_attempt(student_client, lesson["id"])

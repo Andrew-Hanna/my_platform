@@ -4,6 +4,12 @@ import BookletCatalogPage from "./pages/BookletCatalogPage";
 import BookletReadPage from "./pages/BookletReadPage";
 import CatalogPage from "./pages/CatalogPage";
 import CoursePage from "./pages/CoursePage";
+import CoursePlayerPage from "./pages/CoursePlayerPage";
+import MyCoursesPage from "./pages/MyCoursesPage";
+import AdminOverviewPage from "./pages/AdminOverviewPage";
+import AdminSettingsPage from "./pages/AdminSettingsPage";
+import AdminUsersPage from "./pages/AdminUsersPage";
+import InstructorReportsPage from "./pages/InstructorReportsPage";
 import ExamPage from "./pages/ExamPage";
 import NavBar from "./components/NavBar";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
@@ -45,6 +51,62 @@ export default function App() {
           />
           <Route path="/courses" element={<CatalogPage />} />
           <Route path="/courses/:slug" element={<CoursePage />} />
+          <Route
+            path="/my-courses"
+            element={
+              <RequireRole>
+                <MyCoursesPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/learn/:courseId"
+            element={
+              <RequireRole>
+                <CoursePlayerPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/learn/:courseId/lessons/:lessonId"
+            element={
+              <RequireRole>
+                <CoursePlayerPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <RequireRole roles={["admin"]}>
+                <AdminOverviewPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <RequireRole roles={["admin"]}>
+                <AdminUsersPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/admin/settings"
+            element={
+              <RequireRole roles={["admin"]}>
+                <AdminSettingsPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/instructor/courses/:id/reports"
+            element={
+              <RequireRole roles={STAFF}>
+                <InstructorReportsPage />
+              </RequireRole>
+            }
+          />
           <Route
             path="/sessions/:id"
             element={

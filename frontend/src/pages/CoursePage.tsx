@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { apiGet, ApiError } from "../lib/api";
-import { page } from "./shared";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { apiGet, apiPost, ApiError } from "../lib/api";
+import { button, Notice, page } from "./shared";
 
 type Lesson = {
   id: number;
@@ -31,6 +31,25 @@ export default function CoursePage() {
   const [course, setCourse] = useState<CourseDetail | null>(null);
   const [sessions, setSessions] = useState<LiveSession[]>([]);
   const [missing, setMissing] = useState(false);
+  const [enrollError, setEnrollError] = useState("");
+  const [enrolling, setEnrolling] = useState(false);
+  const navigate = useNavigate();
+
+  async function enroll() {
+    if (!course) return;
+    setEnrollError("");
+    setEnrolling(true);
+    try {
+      await apiPost(`/courses/${course.id}/enroll`);
+      navigate(`/learn/${course.id}`);
+    } catch (err: unknown) {
+      setEnrollError(
+        err instanceof ApiError ? err.message : "Could not enroll. Try again.",
+      );
+    } finally {
+      setEnrolling(false);
+    }
+  }
 
   useEffect(() => {
     apiGet<CourseDetail>(`/catalog/${slug}`)
@@ -68,6 +87,17 @@ export default function CoursePage() {
         {course.level ? ` · ${course.level}` : ""}
       </p>
       <p>{course.description || course.short_description}</p>
+      {enrollError && <Notice tone="error">{enrollError}</Notice>}
+      <p>
+        <button
+          type="button"
+          style={button}
+          onClick={enroll}
+          disabled={enrolling}
+        >
+          Enroll
+        </button>
+      </p>
       {sessions.length > 0 && (
         <>
           <h2 style={{ fontSize: 18 }}>Live sessions</h2>

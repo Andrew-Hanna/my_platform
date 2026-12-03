@@ -22,6 +22,7 @@ from app.models import (
     User,
 )
 from app.services.courses import can_manage, get_lesson_for_edit
+from app.services.enrollment import active_enrollment
 
 QUESTION_TYPES = {"single", "multiple", "true_false", "essay"}
 AUTO_TYPES = {"single", "multiple", "true_false"}
@@ -85,6 +86,8 @@ def _visible_quiz(
     manager = can_manage(db, user, course)
     if not manager and course.status != "published":
         raise DomainError(404, "Quiz not found")
+    if not manager and active_enrollment(db, user.id, course.id) is None:
+        raise DomainError(403, "Enroll in this course to take this quiz")
     return lesson, quiz, manager
 
 

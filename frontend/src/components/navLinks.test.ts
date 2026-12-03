@@ -9,6 +9,7 @@ const visitorLinks = [
 const studentLinks = [
   { to: "/", label: "Home" },
   { to: "/courses", label: "Courses" },
+  { to: "/my-courses", label: "My courses" },
   { to: "/booklets", label: "My booklets" },
   { to: "/profile", label: "Profile" },
 ];
