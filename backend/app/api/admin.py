@@ -69,6 +69,16 @@ def list_courses(
     return {"items": admin_svc.list_courses(db)}
 
 
+@router.get("/audit-log")
+def audit_log(
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=50, ge=1, le=100),
+    caller: User = Depends(ADMIN),
+    db: DbSession = Depends(get_db),
+) -> dict:
+    return admin_svc.list_audit(db, page, page_size)
+
+
 @router.get("/overview")
 def overview(caller: User = Depends(ADMIN), db: DbSession = Depends(get_db)) -> dict:
     return admin_svc.overview(db)

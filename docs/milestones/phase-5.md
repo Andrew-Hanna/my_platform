@@ -1,6 +1,6 @@
 # Phase 5: Enrollment, progress, admin, and reports (milestone record)
 
-Status: built on branch `phase-5-learning-admin`. Not merged yet at the time this record was written; see "Merge and CI" at the end.
+Status: merged to `main` via PR #1 (branch `phase-5-learning-admin`). Follow-up work is recorded in `phase-5b.md` (categories, course recording days, admin courses list, admin nav link), the browser check below, and the bundle and lint section at the end.
 
 ## Scope built
 
@@ -23,11 +23,26 @@ Status: built on branch `phase-5-learning-admin`. Not merged yet at the time thi
 - [x] P5.7 My courses page with progress bars
 - [x] P5.8 Admin user list: search, role filter, pagination (max 100 per page)
 - [x] P5.9 Role change, logged to `audit_log`; admins cannot change their own role
-- [ ] P5.10 Categories screen: not built. Platform settings screen: built (recording and invite days only)
-- [ ] P5.11 Recording days per course and per session: not built (per-session `access_days` already exists in the model from Phase 3; no course-level setting, no screen)
+- [x] P5.10 Categories screen (built in Phase 5b: rename, reassign courses, delete with move). Platform settings screen: built (recording and invite days only)
+- [x] P5.11 Recording days per course (built in Phase 5b: course `access_days`, admin courses list) and per session (built in the completion branch: "Recording days" field on each session in the instructor sessions page; blank uses the course default).
 - [x] P5.12 Instructor summary and progress CSV
 - [x] P5.13 Admin overview totals
-- [x] P5.14 Review run (browser and phone width, see below). Gaps remain: story J1 (no date range or charts), E3 timing not measured.
+- [x] P5.14 Review run (browser and phone width, see below). Story J1 and E3 timing were completed in the completion branch (see "Completion" below). A human walkthrough and the Excel check are still open.
+
+## Completion (branch `phase-5-completion`)
+
+Closes the gaps listed in the first version of this record.
+
+- **Audit log screen:** `GET /admin/audit-log` (admin only, paginated, newest first, names the admin who acted). Screen at `/admin/audit`, linked from the admin overview. Shows role changes and settings changes.
+- **Per-session recording days:** the backend already accepted `access_days` on `PATCH /sessions/:id`. The instructor sessions page now has a "Recording days" field and Save button per session. Blank clears to the course default.
+- **Story J1, date range and charts:** `GET /courses/:id/reports/summary` and `progress.csv` accept `from` and `to` (inclusive, by enrollment date). The summary returns `by_day`, and the reports page shows a bar per day with a "No enrollments in this range" message when empty. The CSV link carries the same range. A backwards range returns 422 "Start date must be on or before end date".
+- **Excel:** the progress CSV now starts with a UTF-8 byte order mark, so Excel reads non-ASCII names correctly. This changes the bytes of the CSV; the header row is unchanged. Test helpers strip the mark before parsing.
+- **Story E3 timing:** measured with headless Chromium against the local dev servers (`completion-check.mjs` in the session scratchpad). A new lesson was added to the seeded course, the learner marked it complete, and the My courses bar was read after in-app navigation. Three runs: 173 ms, 165 ms, 168 ms from the click to the updated bar. This is a local measurement, so it does not include network latency. The target is under 1 second.
+- **Walkthrough:** the same script checks seven things: the audit page shows settings changes; the admin overview links to it; a session's recording days persist after reload; a range with no enrollments shows the empty message; a range covering the enrollment shows bars; the CSV link carries the range; the CSV has the byte order mark. All seven passed. The script is automated, not a human walkthrough.
+
+Tests added: 21 backend tests (`test_phase5_completion.py`, plus 3 updated assertions in `test_reports.py` for the new `by_day` key and the byte order mark), so backend is 607 passed. Frontend: 10 new tests in `AdminAuditPage.test.tsx`, `InstructorSessionsPage.test.tsx`, and `InstructorReportsPage.test.tsx`, so frontend is 119 passed.
+
+Deviations: the backend tests were written before the code this time. The frontend tests were also written first and run failing before the implementation.
 
 ## Tests
 
@@ -54,17 +69,18 @@ Status: built on branch `phase-5-learning-admin`. Not merged yet at the time thi
 - **File lessons** return the instructor-entered reference as the body, as the contract says. Note: this is only the reference text the instructor typed; no storage keys are exposed.
 - **Audit log** is written for role changes and settings changes. There is no screen to read it yet.
 - **Settings inputs have no HTML min/max**, so the server's own validation message is shown (1–365 recording days, 1–30 invite days).
-- **Course-level reports are reachable only by URL** (`/instructor/courses/:id/reports`); there is no link from the course editor yet.
-- **Admin navigation:** the admin pages are reachable by URL and from the overview page, but the nav menu has no Admin link yet. The nav test was updated to include "My courses" for students (intentional).
+- **Course-level reports** are linked from the course editor ("View learner reports") and reachable at `/instructor/courses/:id/reports`.
+- **Admin navigation:** the nav menu has an Admin link for admins (added in Phase 5b). The nav test was updated to include "My courses" for students (intentional).
 
 ## Gaps and not built
 
-- Categories and tags screen (P5.10, I2).
-- Recording days per course and per session screen (P5.11). Session `access_days` exists in the data model but is not editable from a screen in this phase.
+Still open after the completion branch:
+
+- Tags (I2 tags part).
+- Human walkthrough of each flow, and opening the progress CSV in Excel (the byte order mark is in place, but this has not been opened in Excel).
 - Lesson locking by prerequisite (ENR-6, P1) and per-lesson last position (only last viewed time is stored).
 - Unenroll confirmation and enrollment by invite code (ENR-8) are not built.
 - Certificates, discussions, announcements, notifications: not in this phase.
-- The reports and admin pages have no Playwright or browser run yet. Only the unit-level frontend tests have been run, and no phone-width check was done on these screens.
 - The learner CSV exports only the learners' own progress fields; it has no quiz scores (per-question breakdown is not in scope).
 
 ## Open decisions (not changed in this phase)

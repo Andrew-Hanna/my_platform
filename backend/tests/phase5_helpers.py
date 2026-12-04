@@ -308,8 +308,11 @@ def get_progress_csv(client, course_id):
 
 
 def csv_rows(response):
-    """Parse the CSV body of a response into a list of rows (each a list of strings)."""
-    return list(csv.reader(io.StringIO(response.text)))
+    """Parse the CSV body of a response into a list of rows (each a list of strings).
+
+    The UTF-8 byte order mark that Excel needs is removed first.
+    """
+    return list(csv.reader(io.StringIO(response.text.lstrip("\ufeff"))))
 
 
 # --- database rows (raw SQL, so no model names are needed) ---

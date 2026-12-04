@@ -151,3 +151,32 @@ def list_courses(db: DbSession) -> list[dict]:
         }
         for course, name in rows
     ]
+
+
+def list_audit(db: DbSession, page: int, page_size: int) -> dict:
+    """One page of admin actions, newest first, with the name of the admin who made each change."""
+    total = db.scalar(select(func.count()).select_from(AuditLog))
+    rows = db.execute(
+        select(AuditLog, User.name)
+        .join(User, User.id == AuditLog.actor_id)
+        .order_by(AuditLog.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).all()
+    return {
+        "items": [
+            {
+                "id": entry.id,
+                "actor_name": actor_name,
+                "action": entry.action,
+                "target_type": entry.target_type,
+                "target_id": entry.target_id,
+                "meta": entry.meta,
+                "created_at": entry.created_at.isoformat(),
+            }
+            for entry, actor_name in rows
+        ],
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+    }
