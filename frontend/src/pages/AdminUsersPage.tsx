@@ -51,7 +51,15 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <main style={{ ...page, maxWidth: 900 }}>
+    <main
+      style={{
+        ...page,
+        maxWidth: 900,
+        width: "100%",
+        boxSizing: "border-box",
+        minWidth: 0,
+      }}
+    >
       <h1 style={{ fontSize: 22 }}>Users</h1>
       {error && <Notice tone="error">{error}</Notice>}
       <label>
@@ -64,36 +72,38 @@ export default function AdminUsersPage() {
           style={{ ...field, maxWidth: 360 }}
         />
       </label>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead>
-          <tr>
-            <th align="left">Name</th>
-            <th align="left">Email</th>
-            <th align="left">Role</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.map((user) => (
-            <tr key={user.id}>
-              <td>{user.name}</td>
-              <td>{user.email}</td>
-              <td>
-                <select
-                  aria-label={`Role for ${user.name}`}
-                  value={user.role}
-                  onChange={(event) => changeRole(user, event.target.value)}
-                >
-                  {ROLES.map((role) => (
-                    <option key={role} value={role}>
-                      {role}
-                    </option>
-                  ))}
-                </select>
-              </td>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr>
+              <th align="left">Name</th>
+              <th align="left">Email</th>
+              <th align="left">Role</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {users.map((user) => (
+              <tr key={user.id}>
+                <td>{user.name}</td>
+                <td>{user.email}</td>
+                <td>
+                  <select
+                    aria-label={`Role for ${user.name}`}
+                    value={user.role}
+                    onChange={(event) => changeRole(user, event.target.value)}
+                  >
+                    {ROLES.map((role) => (
+                      <option key={role} value={role}>
+                        {role}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </main>
   );
 }
