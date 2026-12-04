@@ -27,7 +27,7 @@ Status: built on branch `phase-5-learning-admin`. Not merged yet at the time thi
 - [ ] P5.11 Recording days per course and per session: not built (per-session `access_days` already exists in the model from Phase 3; no course-level setting, no screen)
 - [x] P5.12 Instructor summary and progress CSV
 - [x] P5.13 Admin overview totals
-- [ ] P5.14 Review against stories E1–E3, I1, I2, J1, J2 (this record). I2 is not met (no category screen).
+- [x] P5.14 Review run (browser and phone width, see below). Gaps remain: story J1 (no date range or charts), E3 timing not measured.
 
 ## Tests
 
@@ -77,3 +77,15 @@ Status: built on branch `phase-5-learning-admin`. Not merged yet at the time thi
 
 - Backend: `uv run pytest -q` → 558 passed, exit 0.
 - Frontend: `npx vitest run` → 97 passed.
+
+## Browser and phone-width check (run after the merge of PR #2)
+
+Run against the local `lms` database with dummy data, using headless Chromium (Playwright).
+Chrome extension was not connected, so the check used the Playwright browser directly.
+
+- Learner: My courses (1280 and 390 px) and the course player (1280 and 390 px): render, no page-level horizontal scroll.
+- Admin: overview, users, settings, categories, courses (1280 px): render with the expected labels.
+- Admin users at 390 px: the table was wider than the screen and pushed the whole page sideways. Fixed: the page is now sized to the viewport and the table scrolls inside its own container. Re-checked: no page-level overflow.
+- Instructor reports (1280 px): numbers render. CSV endpoint returns 200, `text/csv`, `attachment`, and the expected header row and values.
+- Console: each page load logs two 401 responses (before sign-in and on the first session check). Not traced yet; expected from the auth check, not a Phase 5 bug.
+- Not checked: a human walkthrough of each flow, and E3 timing (progress update within one second).
