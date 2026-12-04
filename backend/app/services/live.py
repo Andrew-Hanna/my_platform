@@ -72,7 +72,13 @@ def default_access_days(db: DbSession) -> int:
 
 
 def session_access_days(db: DbSession, session: LiveSession) -> int:
-    return session.access_days if session.access_days else default_access_days(db)
+    """Session setting first, then the course setting, then the platform default."""
+    if session.access_days:
+        return session.access_days
+    course = db.get(Course, session.course_id)
+    if course is not None and course.access_days:
+        return course.access_days
+    return default_access_days(db)
 
 
 def can_manage_session(db: DbSession, user: User, session: LiveSession) -> bool:

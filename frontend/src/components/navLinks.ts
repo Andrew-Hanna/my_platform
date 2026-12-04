@@ -23,9 +23,12 @@ const STAFF: NavLink[] = [
   { to: "/profile", label: "Profile" },
 ];
 
+const ADMIN: NavLink[] = [...STAFF, { to: "/admin", label: "Admin" }];
+
 export function linksForRole(role: string | null): NavLink[] {
   if (role === "student") return STUDENT;
-  if (role === "assistant" || role === "instructor" || role === "admin") {
+  if (role === "admin") return ADMIN;
+  if (role === "assistant" || role === "instructor") {
     return STAFF;
   }
   return VISITOR;

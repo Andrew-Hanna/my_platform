@@ -62,6 +62,13 @@ def put_settings(
     return admin_svc.update_settings(db, caller, body.model_dump())
 
 
+@router.get("/courses")
+def list_courses(
+    caller: User = Depends(ADMIN), db: DbSession = Depends(get_db)
+) -> dict:
+    return {"items": admin_svc.list_courses(db)}
+
+
 @router.get("/overview")
 def overview(caller: User = Depends(ADMIN), db: DbSession = Depends(get_db)) -> dict:
     return admin_svc.overview(db)

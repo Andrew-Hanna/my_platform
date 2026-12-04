@@ -130,3 +130,24 @@ def overview(db: DbSession) -> dict:
             select(func.count(Enrollment.id)).where(Enrollment.status == "active")
         ),
     }
+
+
+def list_courses(db: DbSession) -> list[dict]:
+    """Every course, drafts included, for the admin courses screen."""
+    rows = db.execute(
+        select(Course, User.name)
+        .join(User, User.id == Course.instructor_id)
+        .order_by(Course.title)
+    ).all()
+    return [
+        {
+            "id": course.id,
+            "title": course.title,
+            "slug": course.slug,
+            "status": course.status,
+            "category_id": course.category_id,
+            "access_days": course.access_days,
+            "instructor_name": name,
+        }
+        for course, name in rows
+    ]

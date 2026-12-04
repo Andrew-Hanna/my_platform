@@ -38,6 +38,10 @@ class CategoryIn(BaseModel):
     name: str
 
 
+class CategoryRename(BaseModel):
+    name: str
+
+
 class CourseIn(BaseModel):
     title: str
     short_description: str = ""
@@ -53,6 +57,7 @@ class CoursePatch(BaseModel):
     description: str | None = None
     category_id: int | None = None
     level: str | None = None
+    access_days: int | None = None
 
 
 class StaffIn(BaseModel):

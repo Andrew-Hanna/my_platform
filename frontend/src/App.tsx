@@ -7,6 +7,8 @@ import CoursePage from "./pages/CoursePage";
 import CoursePlayerPage from "./pages/CoursePlayerPage";
 import MyCoursesPage from "./pages/MyCoursesPage";
 import AdminOverviewPage from "./pages/AdminOverviewPage";
+import AdminCategoriesPage from "./pages/AdminCategoriesPage";
+import AdminCoursesPage from "./pages/AdminCoursesPage";
 import AdminSettingsPage from "./pages/AdminSettingsPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import InstructorReportsPage from "./pages/InstructorReportsPage";
@@ -88,6 +90,22 @@ export default function App() {
             element={
               <RequireRole roles={["admin"]}>
                 <AdminUsersPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/admin/categories"
+            element={
+              <RequireRole roles={["admin"]}>
+                <AdminCategoriesPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/admin/courses"
+            element={
+              <RequireRole roles={["admin"]}>
+                <AdminCoursesPage />
               </RequireRole>
             }
           />

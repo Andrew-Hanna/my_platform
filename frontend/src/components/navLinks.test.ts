@@ -43,8 +43,11 @@ describe("linksForRole", () => {
     expect(linksForRole("instructor")).toEqual(staffLinks);
   });
 
-  it("gives an admin the staff links", () => {
-    expect(linksForRole("admin")).toEqual(staffLinks);
+  it("gives an admin the staff links plus the Admin link", () => {
+    expect(linksForRole("admin")).toEqual([
+      ...staffLinks,
+      { to: "/admin", label: "Admin" },
+    ]);
   });
 
   it("never shows a visitor the Profile link", () => {
@@ -65,4 +68,17 @@ describe("linksForRole", () => {
       expect(links.map((link) => link.to)).not.toContain("/login");
     },
   );
+
+  it("gives an admin every staff link plus an Admin link to /admin", () => {
+    const links = linksForRole("admin");
+    for (const link of staffLinks) {
+      expect(links).toContainEqual(link);
+    }
+    expect(links).toContainEqual({ to: "/admin", label: "Admin" });
+  });
+
+  it.each(["student", "assistant"])("never shows %s the Admin link", (role) => {
+    const paths = linksForRole(role).map((link) => link.to);
+    expect(paths).not.toContain("/admin");
+  });
 });
