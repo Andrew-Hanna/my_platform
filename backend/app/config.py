@@ -28,6 +28,23 @@ class Settings(BaseSettings):
     booklet_max_bytes: int = 20 * 1024 * 1024
     # Largest file a learner may upload as an essay answer.
     essay_max_bytes: int = 10 * 1024 * 1024
+    # Email: "console" prints to the terminal (dev); "smtp" sends through SMTP_* below (production).
+    email_backend: str = "console"
+    email_from: str = "LMS <no-reply@localhost>"
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_use_tls: bool = True
+    # File storage: "local" keeps files in media_dir (dev); "s3" uses an S3-compatible bucket (production).
+    file_storage: str = "local"
+    s3_bucket: str | None = None
+    s3_endpoint_url: str | None = None
+    s3_access_key_id: str | None = None
+    s3_secret_access_key: str | None = None
+    s3_region: str = "auto"
+    # Comma-separated origins allowed to call the API with cookies. Empty means APP_BASE_URL only.
+    cors_allowed_origins: str = ""
 
 
 def get_settings() -> Settings:
