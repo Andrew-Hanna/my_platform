@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiGet } from "../lib/api";
-import { Notice, page } from "./shared";
+import { Notice } from "./shared";
+import { page } from "./styles";
 
 type Unit = { id: number; title: string; position: number };
 type CatalogBooklet = {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiGet, apiSend, ApiError } from "../lib/api";
-import { field, Notice, page } from "./shared";
+import { Notice } from "./shared";
+import { field, page } from "./styles";
 
 const ROLES = ["student", "assistant", "instructor", "admin"];
 

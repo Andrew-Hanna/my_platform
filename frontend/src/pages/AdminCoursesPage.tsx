@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiGet, apiSend, ApiError } from "../lib/api";
-import { Notice, page } from "./shared";
+import { Notice } from "./shared";
+import { page } from "./styles";
 
 type AdminCourse = {
   id: number;

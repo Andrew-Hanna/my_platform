@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiPost, ApiError } from "../lib/api";
 import { useAuth, type User } from "../lib/auth";
-import { button, field, Notice, page } from "./shared";
+import { Notice } from "./shared";
+import { button, field, page } from "./styles";
 
 export default function LoginPage() {
   const navigate = useNavigate();

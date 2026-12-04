@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { apiGet, apiPost } from "../lib/api";
-import { Notice, button, field, page } from "./shared";
+import { Notice } from "./shared";
+import { button, field, page } from "./styles";
 
 type EssayItem = {
   id: number;

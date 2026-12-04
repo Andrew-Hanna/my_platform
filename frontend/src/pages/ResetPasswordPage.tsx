@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { apiPost, ApiError } from "../lib/api";
-import { button, field, Notice, page } from "./shared";
+import { Notice } from "./shared";
+import { button, field, page } from "./styles";
 
 export default function ResetPasswordPage() {
   const { token = "" } = useParams();

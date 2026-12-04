@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { apiGet, apiPost } from "../lib/api";
 import { renderPdf } from "../lib/pdfViewer";
-import { Notice, page } from "./shared";
+import { Notice } from "./shared";
+import { page } from "./styles";
 
 type Unit = { id: number; title: string; position: number };
 type Booklet = { id: number; title: string; units: Unit[] };

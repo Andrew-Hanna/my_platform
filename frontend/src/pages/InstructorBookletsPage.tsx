@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { apiGet, apiPost, getCsrfToken } from "../lib/api";
-import { Notice, button, field, page } from "./shared";
+import { Notice } from "./shared";
+import { button, field, page } from "./styles";
 
 type BookletSummary = { id: number; title: string; status: string };
 type Unit = { id: number; title: string; position: number; has_file: boolean };
