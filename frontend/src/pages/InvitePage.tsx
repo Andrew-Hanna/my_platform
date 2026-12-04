@@ -42,8 +42,8 @@ export default function InvitePage() {
 
   return (
     <main style={page}>
-      <h1 style={{ fontSize: 22 }}>Welcome</h1>
-      <p style={{ color: "#5d6676", fontSize: 14 }}>
+      <h1>Welcome</h1>
+      <p style={{ color: "var(--muted)", fontSize: 14 }}>
         Choose a password to activate your account. Use at least 8 characters.
       </p>
       {error && <Notice tone="error">{error}</Notice>}

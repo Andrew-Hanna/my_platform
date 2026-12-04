@@ -69,8 +69,8 @@ export default function AdminCoursesPage() {
 
   return (
     <main style={{ ...page, maxWidth: 800 }}>
-      <h1 style={{ fontSize: 22 }}>Courses and recording days</h1>
-      <p style={{ color: "#5d6676", fontSize: 14 }}>
+      <h1>Courses and recording days</h1>
+      <p style={{ color: "var(--muted)", fontSize: 14 }}>
         Leave blank to use the session setting or the platform default.
       </p>
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
@@ -82,13 +82,13 @@ export default function AdminCoursesPage() {
               display: "flex",
               gap: 12,
               alignItems: "center",
-              borderBottom: "1px solid #dfe2e8",
+              borderBottom: "1px solid var(--border)",
               padding: "10px 0",
             }}
           >
             <span style={{ flex: 1 }}>
               {course.title}{" "}
-              <span style={{ color: "#5d6676", fontSize: 13 }}>
+              <span style={{ color: "var(--muted)", fontSize: 13 }}>
                 {course.instructor_name} · {course.status}
               </span>
             </span>

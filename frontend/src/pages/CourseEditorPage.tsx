@@ -151,13 +151,13 @@ export default function CourseEditorPage() {
 
   return (
     <main style={{ ...page, maxWidth: 720 }}>
-      <h1 style={{ fontSize: 22 }}>{course.title}</h1>
+      <h1>{course.title}</h1>
       <p>
         <Link to={`/instructor/courses/${course.id}/reports`}>
           View learner reports
         </Link>
       </p>
-      <p style={{ color: "#5d6676" }}>Status: {course.status}</p>
+      <p style={{ color: "var(--muted)" }}>Status: {course.status}</p>
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
       <section>
@@ -181,7 +181,7 @@ export default function CourseEditorPage() {
           <div
             key={section.id}
             style={{
-              border: "1px solid #e2e0d8",
+              border: "1px solid var(--border)",
               borderRadius: 12,
               padding: 12,
               marginBottom: 12,
@@ -223,7 +223,7 @@ export default function CourseEditorPage() {
               {section.lessons.map((lesson, lIndex) => (
                 <li key={lesson.id} style={{ marginTop: 6 }}>
                   {lesson.title}{" "}
-                  <span style={{ color: "#5d6676", fontSize: 13 }}>
+                  <span style={{ color: "var(--muted)", fontSize: 13 }}>
                     ({lesson.content_type})
                   </span>{" "}
                   <button

@@ -87,7 +87,7 @@ export default function AdminCategoriesPage() {
 
   return (
     <main style={{ ...page, maxWidth: 640 }}>
-      <h1 style={{ fontSize: 22 }}>Categories</h1>
+      <h1>Categories</h1>
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
       <form
         onSubmit={add}
@@ -107,7 +107,10 @@ export default function AdminCategoriesPage() {
         {categories.map((category) => (
           <li
             key={category.id}
-            style={{ borderBottom: "1px solid #dfe2e8", padding: "10px 0" }}
+            style={{
+              borderBottom: "1px solid var(--border)",
+              padding: "10px 0",
+            }}
           >
             {editingId === category.id ? (
               <div style={{ display: "flex", gap: 8 }}>

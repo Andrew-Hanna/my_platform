@@ -115,13 +115,13 @@ export default function InstructorSessionsPage() {
 
   return (
     <main style={{ ...page, maxWidth: 760 }}>
-      <h1 style={{ fontSize: 22 }}>Live sessions</h1>
+      <h1>Live sessions</h1>
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
       <form
         onSubmit={setJoinForAll}
         style={{
-          border: "1px solid #e2e0d8",
+          border: "1px solid var(--border)",
           borderRadius: 12,
           padding: 12,
           marginBottom: 16,
@@ -179,14 +179,14 @@ export default function InstructorSessionsPage() {
         <section
           key={session.id}
           style={{
-            border: "1px solid #e2e0d8",
+            border: "1px solid var(--border)",
             borderRadius: 12,
             padding: 12,
             marginBottom: 12,
           }}
         >
           <strong>{session.title}</strong>
-          <p style={{ margin: "4px 0", fontSize: 13, color: "#5d6676" }}>
+          <p style={{ margin: "4px 0", fontSize: 13, color: "var(--muted)" }}>
             {new Date(session.starts_at).toLocaleString()}
           </p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -203,7 +203,7 @@ export default function InstructorSessionsPage() {
               aria-label="Check-in code"
             >
               {activeCode.code}{" "}
-              <span style={{ fontSize: 13, color: "#5d6676" }}>
+              <span style={{ fontSize: 13, color: "var(--muted)" }}>
                 changes every 30 seconds
               </span>
             </p>

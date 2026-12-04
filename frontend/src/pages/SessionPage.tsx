@@ -73,8 +73,8 @@ export default function SessionPage() {
 
   return (
     <main style={{ ...page, maxWidth: 720 }}>
-      <h1 style={{ fontSize: 22 }}>{session.title}</h1>
-      <p style={{ color: "#5d6676" }}>
+      <h1>{session.title}</h1>
+      <p style={{ color: "var(--muted)" }}>
         {new Date(session.starts_at).toLocaleString()}
       </p>
       {message && <Notice tone="error">{message}</Notice>}
@@ -98,7 +98,7 @@ export default function SessionPage() {
             </button>
           </div>
           <h2 style={{ fontSize: 18 }}>Check in</h2>
-          <p style={{ fontSize: 14, color: "#5d6676" }}>
+          <p style={{ fontSize: 14, color: "var(--muted)" }}>
             Enter the code shown on screen by your teacher.
           </p>
           <input
@@ -130,23 +130,23 @@ const primary = {
   fontSize: 16,
   borderRadius: 8,
   border: "none",
-  background: "#0f6b5c",
-  color: "#fff",
+  background: "var(--primary)",
+  color: "var(--on-primary)",
 } as const;
 const secondary = {
   padding: "12px 14px",
   fontSize: 16,
   borderRadius: 8,
-  border: "1px solid #0f6b5c",
-  background: "#fff",
-  color: "#0f6b5c",
+  border: "1px solid var(--primary)",
+  background: "var(--on-primary)",
+  color: "var(--primary)",
 } as const;
 const input = {
   padding: "10px 12px",
   fontSize: 20,
   letterSpacing: 4,
   borderRadius: 8,
-  border: "1px solid #c9ccd3",
+  border: "1px solid var(--border-strong)",
   width: 180,
   marginRight: 8,
 } as const;
