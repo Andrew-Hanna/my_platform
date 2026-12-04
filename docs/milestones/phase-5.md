@@ -1,6 +1,6 @@
 # Phase 5: Enrollment, progress, admin, and reports (milestone record)
 
-Status: built on branch `phase-5-learning-admin`. Not merged yet at the time this record was written; see "Merge and CI" at the end.
+Status: merged to `main` via PR #1 (branch `phase-5-learning-admin`). Follow-up work is recorded in `phase-5b.md` (categories, course recording days, admin courses list, admin nav link), the browser check below, and the bundle and lint section at the end.
 
 ## Scope built
 
@@ -23,8 +23,8 @@ Status: built on branch `phase-5-learning-admin`. Not merged yet at the time thi
 - [x] P5.7 My courses page with progress bars
 - [x] P5.8 Admin user list: search, role filter, pagination (max 100 per page)
 - [x] P5.9 Role change, logged to `audit_log`; admins cannot change their own role
-- [ ] P5.10 Categories screen: not built. Platform settings screen: built (recording and invite days only)
-- [ ] P5.11 Recording days per course and per session: not built (per-session `access_days` already exists in the model from Phase 3; no course-level setting, no screen)
+- [x] P5.10 Categories screen (built in Phase 5b: rename, reassign courses, delete with move). Platform settings screen: built (recording and invite days only)
+- [~] P5.11 Recording days per course: built in Phase 5b (course `access_days`, admin courses list). Per session: the value exists in the model from Phase 3, but there is no screen to edit it, so this part is not built.
 - [x] P5.12 Instructor summary and progress CSV
 - [x] P5.13 Admin overview totals
 - [x] P5.14 Review run (browser and phone width, see below). Gaps remain: story J1 (no date range or charts), E3 timing not measured.
@@ -54,17 +54,20 @@ Status: built on branch `phase-5-learning-admin`. Not merged yet at the time thi
 - **File lessons** return the instructor-entered reference as the body, as the contract says. Note: this is only the reference text the instructor typed; no storage keys are exposed.
 - **Audit log** is written for role changes and settings changes. There is no screen to read it yet.
 - **Settings inputs have no HTML min/max**, so the server's own validation message is shown (1–365 recording days, 1–30 invite days).
-- **Course-level reports are reachable only by URL** (`/instructor/courses/:id/reports`); there is no link from the course editor yet.
-- **Admin navigation:** the admin pages are reachable by URL and from the overview page, but the nav menu has no Admin link yet. The nav test was updated to include "My courses" for students (intentional).
+- **Course-level reports** are linked from the course editor ("View learner reports") and reachable at `/instructor/courses/:id/reports`.
+- **Admin navigation:** the nav menu has an Admin link for admins (added in Phase 5b). The nav test was updated to include "My courses" for students (intentional).
 
 ## Gaps and not built
 
-- Categories and tags screen (P5.10, I2).
-- Recording days per course and per session screen (P5.11). Session `access_days` exists in the data model but is not editable from a screen in this phase.
+- Tags (I2 tags part). Categories are built in Phase 5b.
+- Per-session recording days screen (P5.11). Session `access_days` exists in the data model but is not editable from a screen. Per-course recording days are built in Phase 5b.
+- Story J1 date range and charts in instructor reports.
+- Story E3 timing (progress update within one second) is not measured.
+- Audit log screen: audit rows are written for role and settings changes, but there is no screen to read them.
 - Lesson locking by prerequisite (ENR-6, P1) and per-lesson last position (only last viewed time is stored).
 - Unenroll confirmation and enrollment by invite code (ENR-8) are not built.
 - Certificates, discussions, announcements, notifications: not in this phase.
-- The reports and admin pages have no Playwright or browser run yet. Only the unit-level frontend tests have been run, and no phone-width check was done on these screens.
+- A browser and phone-width check was run after the merge (see "Browser and phone-width check" below). A human walkthrough of each flow has not been done.
 - The learner CSV exports only the learners' own progress fields; it has no quiz scores (per-question breakdown is not in scope).
 
 ## Open decisions (not changed in this phase)
