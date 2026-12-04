@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { apiPost, ApiError } from "../lib/api";
 import { useAuth, type User } from "../lib/auth";
 import { Notice } from "./shared";
-import { button, field, page } from "./styles";
+import { button, card, field, page } from "./styles";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -33,40 +33,42 @@ export default function LoginPage() {
   }
 
   return (
-    <main style={page}>
-      <h1 style={{ fontSize: 22 }}>Sign in</h1>
-      <p style={{ color: "#5d6676", fontSize: 14 }}>
-        Accounts are created by your teacher.
-      </p>
-      {error && <Notice tone="error">{error}</Notice>}
-      <form onSubmit={onSubmit}>
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          style={field}
-        />
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          style={field}
-        />
-        <button type="submit" disabled={busy} style={button}>
-          {busy ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
-      <p style={{ marginTop: 16, fontSize: 14 }}>
-        <a href="/forgot-password">Forgot password?</a>
-      </p>
+    <main style={{ ...page, maxWidth: 420, paddingTop: 56 }}>
+      <section style={card}>
+        <h1>Sign in</h1>
+        <p style={{ color: "var(--muted)", fontSize: 14 }}>
+          Accounts are created by your teacher.
+        </p>
+        {error && <Notice tone="error">{error}</Notice>}
+        <form onSubmit={onSubmit}>
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            style={field}
+          />
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            style={field}
+          />
+          <button type="submit" disabled={busy} style={button}>
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+        <p style={{ marginTop: 16, fontSize: 14 }}>
+          <a href="/forgot-password">Forgot password?</a>
+        </p>
+      </section>
     </main>
   );
 }

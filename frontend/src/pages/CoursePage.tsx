@@ -82,8 +82,8 @@ export default function CoursePage() {
 
   return (
     <main style={{ ...page, maxWidth: 720 }}>
-      <h1 style={{ fontSize: 22 }}>{course.title}</h1>
-      <p style={{ color: "#5d6676" }}>
+      <h1>{course.title}</h1>
+      <p style={{ color: "var(--muted)" }}>
         {course.instructor_name}
         {course.level ? ` · ${course.level}` : ""}
       </p>
@@ -110,7 +110,7 @@ export default function CoursePage() {
                 ) : (
                   item.title
                 )}{" "}
-                <span style={{ color: "#5d6676", fontSize: 13 }}>
+                <span style={{ color: "var(--muted)", fontSize: 13 }}>
                   {new Date(item.starts_at).toLocaleString()}
                 </span>
               </li>

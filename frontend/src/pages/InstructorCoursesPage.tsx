@@ -35,7 +35,7 @@ export default function InstructorCoursesPage() {
 
   return (
     <main style={{ ...page, maxWidth: 720 }}>
-      <h1 style={{ fontSize: 22 }}>My courses</h1>
+      <h1>My courses</h1>
       {error && <Notice tone="error">{error}</Notice>}
       <form onSubmit={onCreate}>
         <label htmlFor="title">New course title</label>
@@ -63,13 +63,15 @@ export default function InstructorCoursesPage() {
           <li
             key={course.id}
             style={{
-              border: "1px solid #e2e0d8",
+              border: "1px solid var(--border)",
               borderRadius: 12,
               padding: 12,
             }}
           >
             <Link to={`/instructor/courses/${course.id}`}>{course.title}</Link>
-            <span style={{ marginLeft: 8, fontSize: 13, color: "#5d6676" }}>
+            <span
+              style={{ marginLeft: 8, fontSize: 13, color: "var(--muted)" }}
+            >
               {course.status}
             </span>
           </li>

@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiGet } from "../lib/api";
-import { field, page } from "./styles";
+import { page } from "./styles";
 
 type CatalogItem = {
   id: number;
@@ -14,9 +14,12 @@ type CatalogItem = {
   level: string | null;
 };
 
+const ALL = "All";
+
 export default function CatalogPage() {
   const [items, setItems] = useState<CatalogItem[]>([]);
   const [q, setQ] = useState("");
+  const [category, setCategory] = useState(ALL);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -27,38 +30,74 @@ export default function CatalogPage() {
       .finally(() => setLoading(false));
   }, [q]);
 
+  const categories = useMemo(() => {
+    const names = new Set<string>();
+    items.forEach((item) => item.category && names.add(item.category));
+    return [ALL, ...Array.from(names).sort()];
+  }, [items]);
+
+  const visible =
+    category === ALL ? items : items.filter((i) => i.category === category);
+
   return (
-    <main style={{ ...page, maxWidth: 720 }}>
-      <h1 style={{ fontSize: 22 }}>Courses</h1>
-      <input
-        aria-label="Search courses"
-        placeholder="Search courses"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        style={field}
-      />
+    <main style={page}>
+      <h1>Courses</h1>
+      <label className="search-pill">
+        <span aria-hidden="true">🔍</span>
+        <input
+          aria-label="Search courses"
+          placeholder="Search courses"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+      </label>
+
+      {categories.length > 1 && (
+        <div
+          className="chip-row"
+          role="group"
+          aria-label="Filter by category"
+          style={{ margin: "16px 0 24px" }}
+        >
+          {categories.map((name) => (
+            <button
+              key={name}
+              type="button"
+              className="chip"
+              aria-pressed={category === name}
+              onClick={() => setCategory(name)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+
       {loading && <p>Loading…</p>}
-      {!loading && items.length === 0 && <p>No courses found.</p>}
-      <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: 12 }}>
-        {items.map((item) => (
-          <li
-            key={item.id}
-            style={{
-              border: "1px solid #e2e0d8",
-              borderRadius: 12,
-              padding: 14,
-            }}
-          >
-            <Link to={`/courses/${item.slug}`} style={{ fontWeight: 600 }}>
-              {item.title}
-            </Link>
-            <p style={{ margin: "4px 0", color: "#5d6676", fontSize: 14 }}>
-              {item.short_description}
-            </p>
-            <p style={{ margin: 0, color: "#5d6676", fontSize: 13 }}>
-              {item.instructor_name}
-              {item.category ? ` · ${item.category}` : ""}
-            </p>
+      {!loading && visible.length === 0 && <p>No courses found.</p>}
+      <ul className="course-grid">
+        {visible.map((item) => (
+          <li key={item.id} className="course-card">
+            <div className="course-thumb" aria-hidden="true">
+              {item.cover_url ? (
+                <img src={item.cover_url} alt="" />
+              ) : (
+                item.title.charAt(0).toUpperCase()
+              )}
+            </div>
+            <div className="course-body">
+              {item.category && (
+                <span className="course-meta">{item.category}</span>
+              )}
+              <h3>
+                <Link to={`/courses/${item.slug}`}>{item.title}</Link>
+              </h3>
+              <p className="course-meta">{item.short_description}</p>
+              <p className="course-meta" style={{ marginTop: "auto" }}>
+                {item.instructor_name}
+                {item.level ? ` · ${item.level}` : ""}
+              </p>
+            </div>
           </li>
         ))}
       </ul>

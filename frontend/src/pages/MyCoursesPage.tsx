@@ -30,52 +30,40 @@ export default function MyCoursesPage() {
   }, []);
 
   return (
-    <main style={{ ...page, maxWidth: 720 }}>
-      <h1 style={{ fontSize: 22 }}>My courses</h1>
+    <main style={page}>
+      <h1>My courses</h1>
       {error && <Notice tone="error">{error}</Notice>}
       {!error && courses === null && <p>Loading…</p>}
       {courses?.length === 0 && <p>You are not enrolled in any course yet.</p>}
-      <ul style={{ listStyle: "none", padding: 0 }}>
+      <ul className="course-grid">
         {courses?.map((course) => (
-          <li
-            key={course.course_id}
-            style={{
-              border: "1px solid #dfe2e8",
-              borderRadius: 8,
-              padding: 14,
-              marginBottom: 12,
-            }}
-          >
-            <Link to={`/learn/${course.course_id}`} style={{ fontWeight: 600 }}>
-              {course.title}
-            </Link>
-            <div
-              role="progressbar"
-              aria-label={`${course.title} progress`}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={course.progress_percent}
-              style={{
-                background: "#e6ebe9",
-                borderRadius: 6,
-                height: 10,
-                margin: "8px 0",
-              }}
-            >
-              <div
-                style={{
-                  width: `${course.progress_percent}%`,
-                  background: "#0f6b5c",
-                  height: "100%",
-                  borderRadius: 6,
-                }}
-              />
+          <li key={course.course_id} className="course-card">
+            <div className="course-thumb" aria-hidden="true">
+              {course.title.charAt(0).toUpperCase()}
             </div>
-            <p style={{ margin: 0, color: "#5d6676", fontSize: 14 }}>
-              {course.progress_percent}% · {course.completed_required} of{" "}
-              {course.total_required} required lessons
-              {course.is_complete ? " · Complete" : ""}
-            </p>
+            <div className="course-body">
+              <h3>
+                <Link to={`/learn/${course.course_id}`}>{course.title}</Link>
+              </h3>
+              <div
+                className={`progress${course.is_complete ? " is-complete" : ""}`}
+                role="progressbar"
+                aria-label={`${course.title} progress`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={course.progress_percent}
+              >
+                <div style={{ width: `${course.progress_percent}%` }} />
+              </div>
+              <p className="course-meta">
+                {course.progress_percent}% · {course.completed_required} of{" "}
+                {course.total_required} required lessons
+                {course.is_complete ? " · Complete" : ""}
+              </p>
+              <Link to={`/learn/${course.course_id}`} className="course-cta">
+                {course.is_complete ? "Review course →" : "Continue →"}
+              </Link>
+            </div>
           </li>
         ))}
       </ul>

@@ -94,7 +94,7 @@ export default function QuizGradingPage() {
           <section
             key={item.id}
             style={{
-              borderTop: "1px solid #ddd",
+              borderTop: "1px solid var(--border)",
               paddingTop: 16,
               marginTop: 16,
             }}

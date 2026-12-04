@@ -36,7 +36,7 @@ export default function AdminOverviewPage() {
 
   return (
     <main style={{ ...page, maxWidth: 720 }}>
-      <h1 style={{ fontSize: 22 }}>Admin overview</h1>
+      <h1>Admin overview</h1>
       {error && <Notice tone="error">{error}</Notice>}
       <div
         style={{
@@ -49,13 +49,13 @@ export default function AdminOverviewPage() {
           <div
             key={label}
             style={{
-              border: "1px solid #dfe2e8",
+              border: "1px solid var(--border)",
               borderRadius: 8,
               padding: 14,
             }}
           >
             <div style={{ fontSize: 26, fontWeight: 600 }}>{value}</div>
-            <div style={{ color: "#5d6676" }}>{label}</div>
+            <div style={{ color: "var(--muted)" }}>{label}</div>
           </div>
         ))}
       </div>

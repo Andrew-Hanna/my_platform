@@ -1,17 +1,7 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { apiPost } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { linksForRole } from "./navLinks";
-
-const barStyle = {
-  display: "flex",
-  flexWrap: "wrap" as const,
-  gap: 16,
-  alignItems: "center",
-  padding: "12px 16px",
-  borderBottom: "1px solid #2a2e36",
-  fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif",
-};
 
 export default function NavBar() {
   const { user, setUser } = useAuth();
@@ -28,21 +18,29 @@ export default function NavBar() {
   }
 
   return (
-    <nav aria-label="Main" style={barStyle}>
-      {links.map((link) => (
-        <Link key={link.to} to={link.to}>
-          {link.label}
+    <header className="site-header">
+      <nav aria-label="Main" className="site-nav">
+        <Link to={user ? "/" : "/courses"} className="site-brand">
+          LMS
         </Link>
-      ))}
-      {user && (
-        <button
-          type="button"
-          onClick={logout}
-          style={{ marginLeft: "auto", cursor: "pointer" }}
-        >
-          Log out
-        </button>
-      )}
-    </nav>
+        <ul className="site-links">
+          {links.map((link) => (
+            <li key={link.to}>
+              <NavLink to={link.to} end={link.to === "/"} className="site-link">
+                {link.label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+        {user && (
+          <div className="site-user">
+            <span>{user.name}</span>
+            <button type="button" onClick={logout} className="site-logout">
+              Log out
+            </button>
+          </div>
+        )}
+      </nav>
+    </header>
   );
 }

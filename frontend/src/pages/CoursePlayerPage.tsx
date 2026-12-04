@@ -128,7 +128,7 @@ export default function CoursePlayerPage() {
       >
         <Link to="/my-courses">← My courses</Link>
         <h1 style={{ fontSize: 18 }}>{player.course.title}</h1>
-        <p style={{ fontSize: 14, color: "#5d6676" }}>
+        <p style={{ fontSize: 14, color: "var(--muted)" }}>
           {player.progress_percent}% complete
           {player.is_complete ? " · Course complete" : ""}
         </p>
@@ -141,7 +141,7 @@ export default function CoursePlayerPage() {
                   {item.completed && (
                     <span
                       aria-label="Completed"
-                      style={{ color: "#0f6b5c", marginRight: 6 }}
+                      style={{ color: "var(--primary)", marginRight: 6 }}
                     >
                       ✓
                     </span>

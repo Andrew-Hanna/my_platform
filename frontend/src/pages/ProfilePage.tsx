@@ -41,8 +41,8 @@ export default function ProfilePage() {
 
   return (
     <main style={page}>
-      <h1 style={{ fontSize: 22 }}>My profile</h1>
-      <p style={{ fontSize: 14, color: "#5d6676" }}>
+      <h1>My profile</h1>
+      <p style={{ fontSize: 14, color: "var(--muted)" }}>
         {user?.name} · {user?.email}
       </p>
       {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
