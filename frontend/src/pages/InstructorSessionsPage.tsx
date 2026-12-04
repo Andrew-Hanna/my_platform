@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
-import { apiGet, apiPost, ApiError } from "../lib/api";
+import { apiGet, apiPost, apiSend, ApiError } from "../lib/api";
 import { Notice } from "./shared";
 import { button, field, page } from "./styles";
 
@@ -10,6 +10,7 @@ type Session = {
   starts_at: string;
   join_url?: string | null;
   recording_url?: string | null;
+  access_days?: number | null;
 };
 type Attendee = {
   user_id: number;
@@ -35,6 +36,10 @@ export default function InstructorSessionsPage() {
     seconds: number;
   } | null>(null);
   const [attendance, setAttendance] = useState<Record<number, Attendee[]>>({});
+  // Unsaved recording-day edits, by session id. Sessions without an edit show the saved value.
+  const [recordingEdits, setRecordingEdits] = useState<Record<number, string>>(
+    {},
+  );
 
   function reload() {
     apiGet<Session[]>(`/courses/${id}/sessions`)
@@ -43,6 +48,28 @@ export default function InstructorSessionsPage() {
   }
 
   useEffect(reload, [id]);
+
+  function recordingValue(session: Session): string {
+    return recordingEdits[session.id] ?? session.access_days?.toString() ?? "";
+  }
+
+  async function saveRecordingDays(session: Session) {
+    setMessage(null);
+    const raw = recordingValue(session).trim();
+    try {
+      await apiSend("PATCH", `/sessions/${session.id}`, {
+        access_days: raw === "" ? null : Number(raw),
+      });
+      setRecordingEdits(({ [session.id]: _saved, ...rest }) => rest);
+      setMessage({
+        tone: "ok",
+        text: `Saved recording days for ${session.title}.`,
+      });
+      reload();
+    } catch (caught) {
+      fail(caught);
+    }
+  }
 
   function fail(caught: unknown) {
     setMessage({
@@ -189,6 +216,40 @@ export default function InstructorSessionsPage() {
           <p style={{ margin: "4px 0", fontSize: 13, color: "var(--muted)" }}>
             {new Date(session.starts_at).toLocaleString()}
           </p>
+          <div
+            style={{
+              display: "flex",
+              gap: 8,
+              flexWrap: "wrap",
+              alignItems: "center",
+              marginBottom: 8,
+            }}
+          >
+            <label style={{ fontSize: 13 }}>
+              Recording days{" "}
+              <input
+                type="number"
+                min={1}
+                max={365}
+                placeholder="Course default"
+                aria-label={`Recording days for ${session.title}`}
+                value={recordingValue(session)}
+                onChange={(e) =>
+                  setRecordingEdits((prev) => ({
+                    ...prev,
+                    [session.id]: e.target.value,
+                  }))
+                }
+                style={{ ...field, width: 110 }}
+              />
+            </label>
+            <button
+              aria-label={`Save recording days for ${session.title}`}
+              onClick={() => saveRecordingDays(session)}
+            >
+              Save recording days
+            </button>
+          </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button onClick={() => showCode(session.id)}>
               Show check-in code

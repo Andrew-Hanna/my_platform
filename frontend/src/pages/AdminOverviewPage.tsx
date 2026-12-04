@@ -61,7 +61,8 @@ export default function AdminOverviewPage() {
       </div>
       <p style={{ marginTop: 20 }}>
         <Link to="/admin/users">Manage users</Link> ·{" "}
-        <Link to="/admin/settings">Platform settings</Link>
+        <Link to="/admin/settings">Platform settings</Link> ·{" "}
+        <Link to="/admin/audit">Audit log</Link>
       </p>
     </main>
   );

@@ -15,6 +15,7 @@ const AdminOverviewPage = lazy(() => import("./pages/AdminOverviewPage"));
 const AdminCategoriesPage = lazy(() => import("./pages/AdminCategoriesPage"));
 const AdminCoursesPage = lazy(() => import("./pages/AdminCoursesPage"));
 const AdminSettingsPage = lazy(() => import("./pages/AdminSettingsPage"));
+const AdminAuditPage = lazy(() => import("./pages/AdminAuditPage"));
 const AdminUsersPage = lazy(() => import("./pages/AdminUsersPage"));
 const InstructorReportsPage = lazy(
   () => import("./pages/InstructorReportsPage"),
@@ -125,6 +126,14 @@ export default function App() {
               element={
                 <RequireRole roles={["admin"]}>
                   <AdminSettingsPage />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/admin/audit"
+              element={
+                <RequireRole roles={["admin"]}>
+                  <AdminAuditPage />
                 </RequireRole>
               }
             />

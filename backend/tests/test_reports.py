@@ -11,6 +11,8 @@ Contract these tests assume (tests/phase5_helpers.py lists the helpers):
   (detail "You do not have permission to do this" for the other instructor). Logged out: 401.
 """
 
+from datetime import UTC, datetime
+
 import pytest
 
 from tests.conftest_phase2 import *
@@ -58,6 +60,7 @@ def test_summary_with_no_enrollments_is_zero(instructor_client):
         "active_enrollments": 0,
         "completed_enrollments": 0,
         "completion_rate_percent": 0.0,
+        "by_day": [],
     }
 
 
@@ -79,6 +82,7 @@ def test_completion_rate_is_completed_over_active(
         "active_enrollments": 3,
         "completed_enrollments": 1,
         "completion_rate_percent": 33.3,
+        "by_day": [{"date": datetime.now(UTC).date().isoformat(), "enrolled": 3}],
     }
 
 

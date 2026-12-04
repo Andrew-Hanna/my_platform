@@ -131,4 +131,100 @@ describe("InstructorReportsPage", () => {
       "/api/courses/7/reports/progress.csv",
     );
   });
+
+  it("sends the date range to the summary and shows one bar per day with enrollments", async () => {
+    const seen: string[] = [];
+    mockFetch(
+      routes({
+        "GET /api/courses/7/reports/summary": (_init, url) => {
+          seen.push(url?.search ?? "");
+          return json({
+            ...summary,
+            by_day: [
+              { date: "2024-03-10", enrolled: 2 },
+              { date: "2024-03-12", enrolled: 5 },
+            ],
+          });
+        },
+      }),
+    );
+    await renderPage();
+    await waitFor(() => text().includes("37.5"), "summary numbers");
+
+    setInput(dateInput("From date"), "2024-03-01");
+    setInput(dateInput("To date"), "2024-03-31");
+    await waitFor(
+      () => seen.some((search) => search.includes("to=2024-03-31")),
+      "range request",
+    );
+
+    expect(seen.some((search) => search.includes("from=2024-03-01"))).toBe(
+      true,
+    );
+    expect(
+      container.querySelector('[aria-label="Enrollments on 2024-03-12: 5"]'),
+    ).not.toBeNull();
+    expect(
+      container.querySelector('[aria-label="Enrollments on 2024-03-10: 2"]'),
+    ).not.toBeNull();
+  });
+
+  it("adds the same range to the CSV download link", async () => {
+    mockFetch(routes());
+    await renderPage();
+    await waitFor(() => text().includes("37.5"), "summary numbers");
+
+    setInput(dateInput("From date"), "2024-03-01");
+    setInput(dateInput("To date"), "2024-03-31");
+
+    await waitFor(
+      () =>
+        container
+          .querySelector("a[download]")
+          ?.getAttribute("href")
+          ?.includes("to=2024-03-31") ?? false,
+      "CSV link with range",
+    );
+    expect(container.querySelector("a[download]")?.getAttribute("href")).toBe(
+      "/api/courses/7/reports/progress.csv?from=2024-03-01&to=2024-03-31",
+    );
+  });
+
+  it("shows the server message when the range is backwards", async () => {
+    mockFetch(
+      routes({
+        "GET /api/courses/7/reports/summary": (_init, url) =>
+          url?.searchParams.get("from") === "2024-04-01"
+            ? json({ detail: "Start date must be on or before end date" }, 422)
+            : json({ ...summary, by_day: [] }),
+      }),
+    );
+    await renderPage();
+    await waitFor(() => text().includes("37.5"), "summary numbers");
+
+    setInput(dateInput("From date"), "2024-04-01");
+    setInput(dateInput("To date"), "2024-03-01");
+    await waitFor(
+      () => text().includes("Start date must be on or before end date"),
+      "range error",
+    );
+  });
 });
+
+function dateInput(label: string): HTMLInputElement {
+  const found = container.querySelector(`input[aria-label="${label}"]`);
+  if (!(found instanceof HTMLInputElement)) throw new Error(`No ${label}`);
+  return found;
+}
+
+// Sets a controlled input's value the way a user typing would, so React sees the change.
+function setInput(input: HTMLInputElement, value: string) {
+  const setter = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    "value",
+  )?.set;
+  act(() => {
+    setter?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
