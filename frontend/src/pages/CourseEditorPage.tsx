@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { apiGet, apiPost, apiSend, ApiError } from "../lib/api";
-import { button, field, Notice, page } from "./shared";
+import { Notice } from "./shared";
+import { button, field, page } from "./styles";
 
 type Lesson = {
   id: number;

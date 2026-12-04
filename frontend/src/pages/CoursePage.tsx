@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { apiGet, apiPost, ApiError } from "../lib/api";
-import { button, Notice, page } from "./shared";
+import { Notice } from "./shared";
+import { button, page } from "./styles";
 
 type Lesson = {
   id: number;

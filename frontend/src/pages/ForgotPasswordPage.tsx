@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { apiPost } from "../lib/api";
-import { button, field, Notice, page } from "./shared";
+import { Notice } from "./shared";
+import { button, field, page } from "./styles";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");

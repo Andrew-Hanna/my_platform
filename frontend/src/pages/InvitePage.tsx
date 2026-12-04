@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { apiPost, ApiError } from "../lib/api";
 import { useAuth, type User } from "../lib/auth";
-import { button, field, Notice, page } from "./shared";
+import { Notice } from "./shared";
+import { button, field, page } from "./styles";
 
 export default function InvitePage() {
   const { token = "" } = useParams();

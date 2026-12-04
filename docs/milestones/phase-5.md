@@ -89,3 +89,10 @@ Chrome extension was not connected, so the check used the Playwright browser dir
 - Instructor reports (1280 px): numbers render. CSV endpoint returns 200, `text/csv`, `attachment`, and the expected header row and values.
 - Console: each page load logs two 401 responses (before sign-in and on the first session check). Not traced yet; expected from the auth check, not a Phase 5 bug.
 - Not checked: a human walkthrough of each flow, and E3 timing (progress update within one second).
+
+## Bundle size and lint cleanup (branch `bundle-size-and-lint`)
+
+- Main JavaScript bundle: 764 kB (229 kB gzipped) → 260 kB (82 kB gzipped). All 26 pages now load on demand behind a Suspense fallback. Booklet page (PDF.js) is 445 kB and loads only there.
+- The "chunks larger than 500 kB" build warning is gone.
+- Lint warnings: 5 → 2. Shared style helpers moved to `frontend/src/pages/styles.ts` so `shared.tsx` exports only components. Remaining: `CatalogPage.tsx` (set state in an effect) and `auth.tsx` (hook exported beside a component).
+- Checks: `npm run lint` exit 0; prettier passes; `npx vitest run` 109 passed; `npm run build` passes with no chunk-size warning.

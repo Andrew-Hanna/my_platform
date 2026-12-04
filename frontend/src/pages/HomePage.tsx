@@ -1,6 +1,6 @@
 import { apiPost } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import { button, page } from "./shared";
+import { button, page } from "./styles";
 
 export default function HomePage() {
   const { user, setUser } = useAuth();

@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
 import { apiGet, apiPost, apiSend } from "../lib/api";
-import { Notice, button, field, page } from "./shared";
+import { Notice } from "./shared";
+import { button, field, page } from "./styles";
 
 type Option = { id: number; text: string; is_correct?: boolean };
 type Question = {

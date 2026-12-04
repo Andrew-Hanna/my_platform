@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { apiGet, ApiError } from "../lib/api";
-import { Notice, page } from "./shared";
+import { Notice } from "./shared";
+import { page } from "./styles";
 
 type Summary = {
   active_enrollments: number;

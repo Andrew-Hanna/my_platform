@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { apiGet, apiPost, apiSend, getCsrfToken } from "../lib/api";
-import { Notice, button, page } from "./shared";
+import { Notice } from "./shared";
+import { button, page } from "./styles";
 
 type Option = { id: number; text: string };
 type Question = {
