@@ -15,6 +15,7 @@ from app.schemas import (
 )
 from app.security import generate_token
 from app.services import auth as auth_service
+from app.services import rate_limit
 
 router = APIRouter(prefix="/auth", dependencies=[Depends(csrf_protect)])
 
@@ -101,10 +102,13 @@ def accept_invite(
 @router.post("/password/forgot", status_code=202)
 def forgot_password(
     body: ForgotPasswordIn,
+    request: Request,
     db: DbSession = Depends(get_db),
     sender: EmailSender = Depends(get_email_sender),
 ) -> dict:
     """Send a reset link if the account exists. The answer is the same either way."""
+    ip = request.client.host if request.client else "unknown"
+    rate_limit.check_ip_limit(db, "forgot", ip, rate_limit.FORGOT_LIMIT_PER_IP)
     try:
         auth_service.request_password_reset(
             db, body.email, sender, cached_settings().app_base_url

@@ -1,7 +1,7 @@
 # Phase 6: Hardening and launch (milestone record, in progress)
 
 Status: **in progress**. Branch `phase-6-hardening`, branched from `main` after PR #6 (`phase-5-completion`) merged.
-This record covers the first part of the phase. Items not listed under "Done in this part" are not started.
+This record covers the work so far. Parts 1 and 2 are on branch `phase-6-hardening`. Items still open are listed under "Not done" with the reason.
 
 ## Order
 
@@ -13,7 +13,48 @@ Recommended order, kept as given except where noted:
 5. H6.5 to H6.9 (error tracking, backups, privacy, accessibility, mobile pass)
 6. H6.10 to H6.14 (deploy, domain, guides, beta, launch checklist). These need a hosting choice and accounts from you.
 
-## Done in this part
+## Part 2 (this update)
+
+### Per-IP limits (closes the H6.4 gap)
+- Forgot-password: 20 requests per IP per hour, counted for every request (including unknown emails, so the count reveals nothing). Invites: 60 per IP per hour across all staff accounts.
+- New table `rate_events` (migration `f2a9c4d1b7e3`). Tests: `tests/test_ip_rate_limits.py` (4), written first.
+
+### H6.7 Privacy
+- `GET /me/export` returns the logged-in person's profile, enrollments, lesson progress, quiz attempts and answers, and attendance as a JSON download. Passwords and session tokens are never included. The profile page has a "Download my data" link.
+- `POST /users/{id}/delete` (admin only): deletes personal rows (sessions, invites, password resets, login attempts for the email, enrollments and progress, quiz attempts and answers, attendance, access grants, staff links), removes uploaded essay files from storage, anonymises the user row, and writes `user.deleted` to the audit log. Refused for your own account (409) and for a person who owns courses or booklets (409). Files are removed before rows, so a storage failure changes nothing (503).
+- Storage gained `delete()` on both adapters.
+- Tests: `tests/test_privacy.py` (13), written first and failing before the implementation. Frontend: `ProfilePage.test.tsx` (1).
+- Not done: admins reassigning courses before deletion (the deletion is refused until that is done by hand).
+
+### H6.5 Error tracking
+- Backend: `app/error_tracking.py` with Sentry SDK. Off unless `SENTRY_DSN` is set. Secrets (cookies, authorisation, passwords, tokens) are redacted before sending. Tests: `tests/test_error_tracking.py` (3).
+- Frontend: `src/errorTracking.ts` with `@sentry/react`. Off unless `VITE_SENTRY_DSN` is set. Reset and invite tokens in URLs are replaced with `[token]`. Tests: `src/errorTracking.test.ts` (4).
+- Not verified: a test error in a real Sentry dashboard (needs your DSN).
+
+### H6.6 Backups
+- `scripts/backup.sh` writes a custom-format dump (uses local `pg_dump` with `DATABASE_URL`, or the Compose `db` container). Dumps older than 14 days are removed. `backups/` and `*.dump` are git-ignored.
+- `scripts/restore_check.sh <dump>` restores into a new scratch database, prints row counts for users, courses, enrollments, lesson progress and audit log, and drops the scratch database.
+- Run on the dev database: backup written, restore check passed (users 4, courses 2, enrollments 2, lesson_progress 11, audit_log 7).
+- Not done: a scheduled backup on production, and a restore test against a production copy. Both depend on the hosting choice.
+
+### H6.8 Accessibility (partial)
+- `src/accessibility.test.tsx` runs axe-core on the login, forgot-password and reset-password screens. Only critical and serious problems fail the test. Colour contrast is turned off in jsdom and must be checked by hand. A control test confirms the check catches a missing image label. Tests: 4, all passing.
+- Not done: logged-in screens (catalog, player, instructor pages) are not in the automated check.
+
+### H6.9 Phone width (partial)
+- Headless Chromium (cached Playwright build) at 390 px: login and the course catalog (`/courses`) render with no clipping. Screenshots were checked by eye.
+- Not done: no measurement of sideways scroll, no player, exam or QR check-in screens, and no real phone.
+
+### H6.12 Guides
+- `docs/guides/instructor.md`, `assistant.md`, `student.md`. Each claim was checked against the code. Assistant recording access was removed because it was not verified.
+
+### H6.14 Launch checklist
+- `docs/launch.md`. Ticked only where done and checked. Everything needing an account, a decision or a real person is marked with its owner.
+
+### Environment note
+- The dev database container had stopped; it was restarted with `docker compose up -d db` before the rate-limit tests.
+
+## Part 1 (committed `8e270b4`)
 
 ### H6.1 Email (SMTP adapter)
 - `SmtpEmailSender` in `backend/app/adapters/email.py`, using the standard library `smtplib`. Any SMTP provider works (Resend, Postmark, Mailgun, SES, or a mail server). Chosen with `EMAIL_BACKEND=smtp` and the `SMTP_*` settings. Dev keeps `console`.
@@ -53,6 +94,14 @@ Recommended order, kept as given except where noted:
 
 ## Checks
 
+Part 2 final run (branch `phase-6-hardening`):
+
+- Backend `uv run pytest -q`: **665 passed**, exit 0 (part 1 was 645; part 2 adds 20 backend tests, plus migrations).
+- Backend ruff check and format: pass (104 files).
+- Frontend lint exit 0, prettier pass, vitest 128 passed, build pass.
+
+Part 1 run:
+
 Commands run on branch `phase-6-hardening`:
 
 - Backend `uv run pytest -q`: **645 passed**, exit 0. Baseline on `main` was 607; 38 new (12 email, 14 storage, 12 security headers).
@@ -62,15 +111,13 @@ Commands run on branch `phase-6-hardening`:
 - Frontend `npx vitest run`: 119 passed (unchanged; no frontend code changed in this part).
 - Frontend `npm run build`: passes. Booklet chunk is 445 kB, as in Phase 5.
 
-## Not done in this part (with reasons)
+## Still open after part 2 (with reasons)
 
-- **H6.5 error tracking:** needs a Sentry (or similar) project and DSN from you. Code can be built, but the done-when needs a test error in the dashboard.
-- **H6.6 backups:** needs the hosting choice, because the schedule depends on the managed database. A restore into a new database can be tested locally.
-- **H6.7 privacy export and delete:** not started. Next in code order after this part.
-- **H6.8 accessibility (axe):** not started; needs a browser run.
-- **H6.9 mobile pass on a real phone:** needs your phone and the exam and QR flows. Not started.
-- **H6.10 deploy, H6.11 domain and email DNS (SPF, DKIM):** need the hosting decision and a domain from you.
-- **H6.12 guides, H6.13 beta with 10 to 20 students, H6.14 launch checklist:** guides can be written; the beta and checklist sign-off are human work.
+- **H6.9 phone check:** a real phone and the player, exam and QR screens. Needs you.
+- **H6.8 logged-in screens:** not in the automated axe check yet. Colour contrast needs a manual check.
+- **H6.10 deploy, H6.11 domain and sending DNS:** need the hosting choice and your accounts.
+- **H6.13 beta and H6.14 sign-off:** human work with real students.
+- **Real-service checks:** an invite in a real inbox (H6.1), a real bucket (H6.2), a Sentry test error (H6.5), and a scheduled production backup (H6.6).
 
 ## Open decisions (still open)
 

@@ -98,6 +98,17 @@ class LoginAttempt(Base):
     failed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class RateEvent(Base):
+    """One request counted against a per-IP limit (password reset requests, invites)."""
+
+    __tablename__ = "rate_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    scope: Mapped[str] = mapped_column(String(32))
+    ip: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class Category(Base):
     """A course category, managed by admins."""
 

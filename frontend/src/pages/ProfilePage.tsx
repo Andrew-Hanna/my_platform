@@ -45,6 +45,11 @@ export default function ProfilePage() {
       <p style={{ fontSize: 14, color: "var(--muted)" }}>
         {user?.name} · {user?.email}
       </p>
+      <p style={{ fontSize: 14 }}>
+        <a href="/api/me/export" download="my-data.json">
+          Download my data
+        </a>
+      </p>
       {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
       <h2 style={{ fontSize: 18 }}>Change password</h2>
       <form onSubmit={onSubmit}>

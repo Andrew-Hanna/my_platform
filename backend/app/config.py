@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     s3_region: str = "auto"
     # Comma-separated origins allowed to call the API with cookies. Empty means APP_BASE_URL only.
     cors_allowed_origins: str = ""
+    # Sentry DSN for error reports. Empty means error tracking is off.
+    sentry_dsn: str | None = None
 
 
 def get_settings() -> Settings:

@@ -12,11 +12,13 @@ from app.api import categories as categories_api
 from app.api import courses as courses_api
 from app.api import learning as learning_api
 from app.api import live as live_api
+from app.api import privacy as privacy_api
 from app.api import quizzes as quizzes_api
 from app.api import reports as reports_api
 from app.api import users as users_api
 from app.api.health import router as health_router
 from app.config import cached_settings
+from app.error_tracking import configure_error_tracking
 from app.errors import DomainError
 from app.http_security import (
     CORS_HEADERS,
@@ -25,6 +27,7 @@ from app.http_security import (
     cors_origins,
 )
 
+configure_error_tracking(cached_settings())
 app = FastAPI(title="LMS API")
 app.middleware("http")(add_security_headers)
 app.add_middleware(
@@ -46,6 +49,7 @@ app.include_router(quizzes_api.router)
 app.include_router(learning_api.router)
 app.include_router(reports_api.router)
 app.include_router(admin_api.router)
+app.include_router(privacy_api.router)
 
 
 @app.exception_handler(DomainError)

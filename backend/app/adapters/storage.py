@@ -18,6 +18,8 @@ class FileStorage(Protocol):
 
     def read(self, key: str) -> bytes: ...
 
+    def delete(self, key: str) -> None: ...
+
 
 def check_key(key: str) -> str:
     """Keys are relative paths made by the app. Refuse anything that could leave the storage folder or bucket path."""
@@ -40,6 +42,10 @@ class LocalFileStorage:
 
     def read(self, key: str) -> bytes:
         return (self.root / check_key(key)).read_bytes()
+
+    def delete(self, key: str) -> None:
+        """Remove a file. A file that is already gone is not an error."""
+        (self.root / check_key(key)).unlink(missing_ok=True)
 
 
 _MISSING_CODES = {"NoSuchKey", "404", "NotFound"}
@@ -64,6 +70,10 @@ class S3FileStorage:
                 raise FileNotFoundError(key) from error
             raise
         return response["Body"].read()
+
+    def delete(self, key: str) -> None:
+        """Remove an object. Deleting a missing object is not an error."""
+        self.client.delete_object(Bucket=self.bucket, Key=check_key(key))
 
 
 def build_file_storage(settings: Settings) -> FileStorage:

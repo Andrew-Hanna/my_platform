@@ -22,3 +22,7 @@ uploads/
 .vscode/
 .idea/
 .DS_Store
+
+# Database backups contain personal data; never commit them.
+backups/
+*.dump
