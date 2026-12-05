@@ -1,6 +1,7 @@
 """FastAPI application entry point. Routers are attached here; business logic lives in services."""
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api import admin as admin_api
@@ -15,9 +16,24 @@ from app.api import quizzes as quizzes_api
 from app.api import reports as reports_api
 from app.api import users as users_api
 from app.api.health import router as health_router
+from app.config import cached_settings
 from app.errors import DomainError
+from app.http_security import (
+    CORS_HEADERS,
+    CORS_METHODS,
+    add_security_headers,
+    cors_origins,
+)
 
 app = FastAPI(title="LMS API")
+app.middleware("http")(add_security_headers)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_origins(cached_settings()),
+    allow_credentials=True,
+    allow_methods=CORS_METHODS,
+    allow_headers=CORS_HEADERS,
+)
 app.include_router(health_router)
 app.include_router(auth_api.router)
 app.include_router(users_api.router)

@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy.orm import Session as DbSession
 
-from app.adapters.email import EmailSender, get_email_sender
+from app.adapters.email import EmailDeliveryError, EmailSender, get_email_sender
 from app.config import cached_settings
 from app.deps import CSRF_COOKIE, SESSION_COOKIE, csrf_protect, current_user, get_db
 from app.schemas import (
@@ -105,9 +105,14 @@ def forgot_password(
     sender: EmailSender = Depends(get_email_sender),
 ) -> dict:
     """Send a reset link if the account exists. The answer is the same either way."""
-    auth_service.request_password_reset(
-        db, body.email, sender, cached_settings().app_base_url
-    )
+    try:
+        auth_service.request_password_reset(
+            db, body.email, sender, cached_settings().app_base_url
+        )
+    except EmailDeliveryError:
+        # The same 202 whether or not the email went out, so the answer cannot reveal which accounts exist.
+        # The user can ask again later; the failure is in the server log.
+        pass
     return FORGOT_MESSAGE
 
 
